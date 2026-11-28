@@ -67,6 +67,12 @@ in
       owner = "root";
       group = "root";
     };
+    recipes = {
+      file = ../../secrets/recipes.age;
+      mode = "400";
+      owner = "root";
+      group = "root";
+    };
   };
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
@@ -124,6 +130,11 @@ in
 
   systemd.tmpfiles.rules = [
     "d /home/${common.username}/syncthing/obsidian/mindmap/n8n-drop 0755 ${common.username} users -"
+    "d /home/${common.username}/containers 0755 ${common.username} users -"
+    "d /home/${common.username}/containers/mounts 0755 ${common.username} users -"
+    "d /home/${common.username}/containers/mounts/recipes 0755 ${common.username} users -"
+    "d /home/${common.username}/containers/mounts/recipes/uploads 0755 ${common.username} users -"
+    "d /home/${common.username}/containers/mounts/recipes/backups 0755 ${common.username} users -"
   ];
 
   services.vaultwardenReplication = {
@@ -338,6 +349,29 @@ in
         "--tmpfs=/tmp:rw,nosuid,nodev,size=64m"
         "--cap-drop=ALL"
         "--security-opt=no-new-privileges:true"
+      ];
+    };
+
+    containers.recipes = {
+      # https://github.com/benaduggan/recipes
+      image = "ghcr.io/benaduggan/recipes:latest";
+      user = vaultUidGid;
+      volumes = [
+        "/home/${common.username}/containers/mounts/recipes:/data"
+      ];
+      environment = {
+        NODE_ENV = "production";
+        HOST = "0.0.0.0";
+        PORT = "3110";
+        DATA_DIR = "/data";
+        TZ = "America/Denver";
+        PUBLIC_BASE_URL = "https://recipes.digdug.dev";
+        DEFAULT_ALTITUDE_FT = "5300";
+        AI_MODEL = "openai/gpt-6-luna";
+      };
+      environmentFiles = [ config.age.secrets.recipes.path ];
+      extraOptions = [
+        "--network=host"
       ];
     };
   };

@@ -49,6 +49,7 @@ in
             links {
               "My Identity" "/whoami" icon "las la-user"
               "Vault" "https://vault.digdug.dev" icon "las la-shield-alt"
+              "Recipes" "https://recipes.digdug.dev" icon "las la-utensils"
             }
           }
 
