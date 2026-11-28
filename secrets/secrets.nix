@@ -34,4 +34,5 @@ in
   "hermes-webui.age".publicKeys = constants.authorizedKeys;
   "hermes-pooka.age".publicKeys = constants.authorizedKeys;
   "terminus.age".publicKeys = constants.authorizedKeys;
+  "recipes.age".publicKeys = constants.authorizedKeys;
 }

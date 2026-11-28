@@ -3,16 +3,17 @@ let
   defaultRoles = [ "vault_users" "desktop" ];
 
   users = {
-    "benaduggan@gmail.com" = [ "vault_users" "authp/admin" "desktop" ];
-    "elliemduggan@gmail.com" = defaultRoles;
+    "benaduggan@gmail.com" = [ "vault_users" "authp/admin" "desktop" "recipes" ];
+    "elliemduggan@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "bdugganrn@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "cathirn@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "mjandar@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "ktaduggan@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "kbduggan@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "aduggan077@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "dsbowman@gmail.com" = defaultRoles ++ [ "recipes" ];
     "kwbauson@gmail.com" = defaultRoles;
     "godofjava@gmail.com" = defaultRoles;
-    "bdugganrn@gmail.com" = defaultRoles;
-    "cathirn@gmail.com" = defaultRoles;
-    "mjandar@gmail.com" = defaultRoles;
-    "ktaduggan@gmail.com" = defaultRoles;
-    "kbduggan@gmail.com" = defaultRoles;
-    "aduggan077@gmail.com" = defaultRoles;
     "rszemplinski22@gmail.com" = defaultRoles;
     "fisherrjd@gmail.com" = defaultRoles;
   };
@@ -49,6 +50,7 @@ in
             links {
               "My Identity" "/whoami" icon "las la-user"
               "Vault" "https://vault.digdug.dev" icon "las la-shield-alt"
+              "Recipes" "https://recipes.digdug.dev" icon "las la-utensils"
             }
           }
 
@@ -64,6 +66,14 @@ in
           set auth url https://auth.digdug.dev/oauth2/google
           crypto key verify {env.JWT_SHARED_KEY}
           allow roles vault_users
+          validate bearer header
+          inject headers with claims
+        }
+
+        authorization policy recipes_auth {
+          set auth url https://auth.digdug.dev/oauth2/google
+          crypto key verify {env.JWT_SHARED_KEY}
+          allow roles recipes authp/admin
           validate bearer header
           inject headers with claims
         }
