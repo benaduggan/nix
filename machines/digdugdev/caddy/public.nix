@@ -123,7 +123,7 @@ in
       }
 
       handle {
-        authorize with google_auth
+        authorize with recipes_auth
         reverse_proxy home-server-1:3110
       }
     '';
