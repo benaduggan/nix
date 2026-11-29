@@ -13,6 +13,8 @@ let
     "kbduggan@gmail.com" = defaultRoles ++ [ "recipes" ];
     "aduggan077@gmail.com" = defaultRoles ++ [ "recipes" ];
     "dsbowman@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "duggan.glenn@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "dugganduo@gmail.com" = defaultRoles ++ [ "recipes" ];
     "kwbauson@gmail.com" = defaultRoles;
     "godofjava@gmail.com" = defaultRoles;
     "rszemplinski22@gmail.com" = defaultRoles;
