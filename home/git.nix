@@ -75,7 +75,7 @@ in
           user = {
             name = "${firstName} ${lastName}";
             email = "ben@sobrynth.com";
-            signingkey = "~/.ssh/id_ed25519_work.pub";
+            signingkey = "~/.ssh/sobrynth_ed25519.pub";
           };
         };
       }
