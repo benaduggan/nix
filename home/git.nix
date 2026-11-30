@@ -68,6 +68,18 @@ in
       ".scratch"
       "**/.claude/"
     ];
+    includes = [
+      {
+        condition = "gitdir:~/sobr/";
+        contents = {
+          user = {
+            name = "${firstName} ${lastName}";
+            email = "ben@sobrynth.com";
+            signingkey = "~/.ssh/id_ed25519_work.pub";
+          };
+        };
+      }
+    ];
   };
 
   programs.difftastic = {
