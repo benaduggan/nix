@@ -16,17 +16,6 @@ in
         name = "${firstName} ${lastName}";
         inherit email;
       };
-      includes = [
-        {
-          condition = "gitdir:~/sobr/";
-          contents = {
-            user = {
-              name = "${firstName} ${lastName}";
-              email = "ben@sobrynth.com";
-            };
-          };
-        }
-      ];
       alias = {
         co = "checkout";
         cam = "commit -am";
@@ -78,6 +67,18 @@ in
       ".local-docs"
       ".scratch"
       "**/.claude/"
+    ];
+    includes = [
+      {
+        condition = "gitdir:~/sobr/";
+        contents = {
+          user = {
+            name = "${firstName} ${lastName}";
+            email = "ben@sobrynth.com";
+            signingkey = "~/.ssh/id_ed25519_work.pub";
+          };
+        };
+      }
     ];
   };
 
