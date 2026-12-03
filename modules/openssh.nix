@@ -98,22 +98,22 @@ in
   # defaults rather than replacing them, so outbound ssh can still reach
   # the odd legacy host.
   programs.ssh = {
-    settings."*" = {
-      KexAlgorithms = lib.mkBefore [
-        "^mlkem768x25519-sha256"
-        "sntrup761x25519-sha512"
-        "sntrup761x25519-sha512@openssh.com"
-      ];
-      HostKeyAlgorithms = lib.mkBefore (
-        lib.optionals pqSigs [
-          "^ssh-mldsa44-ed25519"
-          "ssh-mldsa44-ed25519-cert"
-        ]
-        ++ [
-          "ssh-ed25519"
-          "ssh-ed25519-cert-v01@openssh.com"
-        ]
-      );
-    };
+    kexAlgorithms = lib.mkBefore [
+      "^mlkem768x25519-sha256"
+      "sntrup761x25519-sha512"
+      "sntrup761x25519-sha512@openssh.com"
+    ];
+    hostKeyAlgorithms = lib.mkBefore (
+      lib.optionals pqSigs [
+        "^ssh-mldsa44-ed25519"
+        "ssh-mldsa44-ed25519-cert"
+      ]
+      ++ [
+        "ssh-ed25519"
+        "ssh-ed25519-cert-v01@openssh.com"
+      ]
+    );
+    # (This nixpkgs' ssh client module has no `settings` attrset; these are
+    # dedicated options that emit global lines into /etc/ssh/ssh_config.)
   };
 }
