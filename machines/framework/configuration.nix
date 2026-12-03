@@ -37,6 +37,25 @@
   # Enable the GNOME Desktop Environment.
   services.displayManager.gdm.enable = true;
   services.desktopManager.gnome.enable = true;
+  # Sushi (Nautilus quick-previewer) pulls in papers as a build dependency.
+  services.gnome.sushi.enable = false;
+  environment.gnome.excludePackages = with pkgs; [
+    decibels
+    epiphany
+    gnome-calendar
+    gnome-connections
+    gnome-contacts
+    gnome-maps
+    gnome-music
+    gnome-tour
+    gnome-user-docs
+    gnome-weather
+    papers
+    showtime
+    simple-scan
+    snapshot
+    yelp
+  ];
 
   # Configure keymap in X11
   services.xserver = {

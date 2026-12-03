@@ -8,7 +8,7 @@
     ./ca-blacklist.nix
     ./ncro.nix
     ./node-exporter.nix
-    ./openssh.nix
+    (import ./openssh.nix).nixos
     ./pipewire.nix
     ./socks-proxy.nix
     ./tailscale.nix
