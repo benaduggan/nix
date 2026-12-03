@@ -1,3 +1,4 @@
+{ pkgs, ... }:
 {
   # Shared OpenSSH hardening for nix-darwin hosts.
   # macOS's /etc/ssh/sshd_config includes /etc/ssh/sshd_config.d/* by default;
@@ -22,4 +23,15 @@
   environment.etc."ssh/ssh_config.d/00-pq.conf".text = ''
     KexAlgorithms ^mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha512@openssh.com
   '';
+
+  # Apple's OpenSSH has no ML-DSA support, so a Mac using it can neither
+  # verify ssh-mldsa44-ed25519 host keys nor auth with mldsa user keys.
+  # Put nixpkgs' openssh on PATH (ahead of /usr/bin/ssh) so interactive
+  # ssh/scp get full PQ signatures — this is jpetrucciani's
+  # `package = if isDarwin then pkgs.openssh else null` equivalent. nixpkgs
+  # openssh uses the same /etc/ssh paths, so the ssh_config.d drop-in above
+  # still applies. The *server* stays Apple's launchd sshd (its
+  # sshd_config.d drop-ins are Apple-compatible; Apple sshd has PQ kex but
+  # not mldsa host keys).
+  environment.systemPackages = with pkgs; [ openssh ];
 }
