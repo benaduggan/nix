@@ -137,7 +137,7 @@ in
 
     sshIdentityFile = lib.mkOption {
       type = lib.types.str;
-      default = "/home/${cfg.sshUser}/.ssh/id_ed25519";
+      default = "/home/${cfg.sshUser}/.ssh/id_mldsa44_ed25519";
     };
 
     settings = lib.mkOption {
@@ -156,10 +156,7 @@ in
         }
       ];
 
-      age = {
-        identityPaths = [ "/home/${common.username}/.ssh/id_ed25519" ];
-        secrets.vaultwarden.file = cfg.secretFile;
-      };
+      age.secrets.vaultwarden.file = cfg.secretFile;
 
       services.vaultwarden = {
         enable = true;

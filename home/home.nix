@@ -23,6 +23,7 @@ in
       with pkgs;
       lib.flatten [
         # myPogScripts.spelltree
+        age
         common.agenix
         bashInteractive
         coreutils-full

@@ -28,6 +28,7 @@ in
       unhide = "g update-index --no-skip-worktree";
 
       # misc
+      agenix = "agenix -i ~/.config/age/pq.key";
       rot13 = "tr 'A-Za-z' 'N-ZA-Mn-za-m'";
       space = "du -Sh | sort -rh | head -10";
       now = "date +%s";

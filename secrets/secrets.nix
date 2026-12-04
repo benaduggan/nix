@@ -20,11 +20,8 @@ in
   "obsidian-mcp.age".publicKeys = constants.ageKeys;
 
   # digdugdev
-  "board.age".publicKeys = constants.ageKeys ++ [ constants.digdugdevKey ];
-  "caddy.age".publicKeys = constants.ageKeys ++ [ constants.digdugdevKey ];
-
-  # ntfy
-  "ntfy.age".publicKeys = constants.ageKeys;
+  "board.age".publicKeys = constants.ageKeys ++ [ constants.digdugdevAgePqKey ];
+  "caddy.age".publicKeys = constants.ageKeys ++ [ constants.digdugdevAgePqKey ];
 
   # Pebble Index webhook and local Hermes webhook adapter
   "pebble-webhook-secret.age".publicKeys = constants.ageKeys;
