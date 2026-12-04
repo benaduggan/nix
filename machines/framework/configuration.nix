@@ -106,6 +106,35 @@
 
   services.fprintd.enable = true;
 
+  services.syncthing = {
+    enable = true;
+    user = common.username;
+    group = "users";
+    dataDir = "/home/${common.username}/syncthing";
+    configDir = "/home/${common.username}/.config/syncthing";
+    openDefaultPorts = true;
+    settings = {
+      devices = {
+        "home-server" = {
+          id = "MGAP5L5-PFKOTNB-YSYVRCZ-W552RGK-JB544WE-R7QV5C5-2CK4AKI-4HPD7AD";
+          name = "home-server";
+        };
+      };
+      folders = {
+        "obsidian" = {
+          path = "/home/${common.username}/syncthing/obsidian";
+          devices = [ "home-server" ];
+          ignorePatterns = [
+            ".git/"
+            ".obsidian/"
+            "**/.git/**"
+            "**/.obsidian/**"
+          ];
+        };
+      };
+    };
+  };
+
   virtualisation.podman.enable = true;
   virtualisation.docker.enable = true;
   users.extraGroups.docker.members = [ common.username ];

@@ -36,7 +36,7 @@
   services.openssh.enable = lib.mkDefault true;
   services.alloy.enable = lib.mkDefault true;
 
-  age.identityPaths = lib.mkDefault [ "/home/${common.username}/.ssh/id_ed25519" ];
+  age.identityPaths = lib.mkDefault [ "/home/${common.username}/.config/age/pq.key" ];
 
   i18n.defaultLocale = lib.mkDefault "en_US.UTF-8";
   i18n.extraLocaleSettings = lib.genAttrs
