@@ -70,6 +70,7 @@ in
             firefox
             discord
             spotify
+            obsidian
           ])
 
           (optList isLinux [
