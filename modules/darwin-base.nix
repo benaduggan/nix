@@ -6,7 +6,7 @@
     "${inputs.jacobi}/hosts/modules/darwin/llama-server.nix"
     ./ca-blacklist.nix
     ./ncro.nix
-    ./openssh-darwin.nix
+    (import ./openssh.nix).darwin
   ];
 
   nix = {

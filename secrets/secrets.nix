@@ -3,36 +3,36 @@ let
 in
 {
   # home server
-  "grafana.age".publicKeys = constants.authorizedKeys;
-  "harmonia.age".publicKeys = constants.authorizedKeys;
-  "vaultwarden.age".publicKeys = constants.authorizedKeys;
-  "ondeck-vars.age".publicKeys = constants.authorizedKeys;
-  "home-self-runner.age".publicKeys = constants.authorizedKeys;
-  "beast-self-runner.age".publicKeys = constants.authorizedKeys;
+  "grafana.age".publicKeys = constants.ageKeys;
+  "harmonia.age".publicKeys = constants.ageKeys;
+  "vaultwarden.age".publicKeys = constants.ageKeys;
+  "ondeck-vars.age".publicKeys = constants.ageKeys;
+  "home-self-runner.age".publicKeys = constants.ageKeys;
+  "beast-self-runner.age".publicKeys = constants.ageKeys;
 
   # litellm
-  "litellm.age".publicKeys = constants.authorizedKeys;
-  "openwebui.age".publicKeys = constants.authorizedKeys;
+  "litellm.age".publicKeys = constants.ageKeys;
+  "openwebui.age".publicKeys = constants.ageKeys;
 
   # n8n
-  "n8n.age".publicKeys = constants.authorizedKeys;
-  "executor.age".publicKeys = constants.authorizedKeys;
-  "obsidian-mcp.age".publicKeys = constants.authorizedKeys;
+  "n8n.age".publicKeys = constants.ageKeys;
+  "executor.age".publicKeys = constants.ageKeys;
+  "obsidian-mcp.age".publicKeys = constants.ageKeys;
 
   # digdugdev
-  "board.age".publicKeys = constants.authorizedKeys ++ [ constants.digdugdevKey ];
-  "caddy.age".publicKeys = constants.authorizedKeys ++ [ constants.digdugdevKey ];
+  "board.age".publicKeys = constants.ageKeys ++ [ constants.digdugdevKey ];
+  "caddy.age".publicKeys = constants.ageKeys ++ [ constants.digdugdevKey ];
 
   # ntfy
-  "ntfy.age".publicKeys = constants.authorizedKeys;
+  "ntfy.age".publicKeys = constants.ageKeys;
 
   # Pebble Index webhook and local Hermes webhook adapter
-  "pebble-webhook-secret.age".publicKeys = constants.authorizedKeys;
-  "hermes-webhook-secret.age".publicKeys = constants.authorizedKeys;
+  "pebble-webhook-secret.age".publicKeys = constants.ageKeys;
+  "hermes-webhook-secret.age".publicKeys = constants.ageKeys;
 
   # hermes-webui container login password & pooka sandbox env secrets
-  "hermes-webui.age".publicKeys = constants.authorizedKeys;
-  "hermes-pooka.age".publicKeys = constants.authorizedKeys;
-  "terminus.age".publicKeys = constants.authorizedKeys;
-  "recipes.age".publicKeys = constants.authorizedKeys;
+  "hermes-webui.age".publicKeys = constants.ageKeys;
+  "hermes-pooka.age".publicKeys = constants.ageKeys;
+  "terminus.age".publicKeys = constants.ageKeys;
+  "recipes.age".publicKeys = constants.ageKeys;
 }

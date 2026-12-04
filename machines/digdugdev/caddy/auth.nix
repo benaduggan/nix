@@ -3,15 +3,18 @@ let
   defaultRoles = [ "vault_users" "desktop" ];
 
   users = {
-    "benaduggan@gmail.com" = [ "vault_users" "authp/admin" "desktop" "recipes" ];
+    "benaduggan@gmail.com" = defaultRoles ++ [ "authp/admin" "recipes" ];
     "elliemduggan@gmail.com" = defaultRoles ++ [ "recipes" ];
     "bdugganrn@gmail.com" = defaultRoles ++ [ "recipes" ];
     "cathirn@gmail.com" = defaultRoles ++ [ "recipes" ];
     "mjandar@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "matt.j.duggan@gmail.com" = defaultRoles ++ [ "recipes" ];
     "ktaduggan@gmail.com" = defaultRoles ++ [ "recipes" ];
     "kbduggan@gmail.com" = defaultRoles ++ [ "recipes" ];
     "aduggan077@gmail.com" = defaultRoles ++ [ "recipes" ];
     "dsbowman@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "duggan.glenn@gmail.com" = defaultRoles ++ [ "recipes" ];
+    "dugganduo@gmail.com" = defaultRoles ++ [ "recipes" ];
     "kwbauson@gmail.com" = defaultRoles;
     "godofjava@gmail.com" = defaultRoles;
     "rszemplinski22@gmail.com" = defaultRoles;
