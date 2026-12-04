@@ -609,7 +609,7 @@ in
     settings = {
       devices = {
         "phone" = {
-          id = "XVZZXXW-CGV7I3X-WUSSC5Q-SGXJHZT-WXIZZ2N-DFBABSE-TLXWGKD-WPWGVA4";
+          id = "MAJ6RQC-K47DOEI-HLAJQ27-MHLLNV6-OCAAU6G-EBMC5NM-W6BPBYX-3Z5NPQ7";
           name = "phone";
         };
         "desktop" = {
