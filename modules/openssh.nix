@@ -37,6 +37,15 @@ let
 
   renderSshdOpt = k: v:
     "${k} ${if builtins.isBool v then (if v then "yes" else "no") else toString v}";
+
+  clientIdentityConfig = ''
+    Host github.com
+      IdentityFile ~/.ssh/id_ed25519
+
+    Host *
+      IdentityFile ~/.ssh/id_mldsa44_ed25519
+      IdentityFile ~/.ssh/id_ed25519
+  '';
 in
 {
   nixos = { lib, pkgs, ... }:
@@ -84,6 +93,7 @@ in
       programs.ssh = {
         kexAlgorithms = lib.mkBefore (prepend pqKex);
         hostKeyAlgorithms = lib.mkBefore (prepend hostKeyAlgs);
+        extraConfig = clientIdentityConfig;
       };
     };
 
@@ -106,7 +116,7 @@ in
     # Overrides Apple's ^ecdh-sha2-nistp256 prepend; omits ML-DSA so /usr/bin/ssh still parses it.
     environment.etc."ssh/ssh_config.d/00-pq.conf".text = ''
       KexAlgorithms ${csv (prepend pqKex)}
-    '';
+      ${clientIdentityConfig}'';
 
     # Shadows Apple's /usr/bin/ssh so outbound ssh/scp gets ML-DSA support.
     environment.systemPackages = [ pkgs.openssh ];
