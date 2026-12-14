@@ -3,6 +3,7 @@ _:
   programs.tmux = {
     enable = true;
     historyLimit = 500000;
+    escapeTime = 50;
     shortcut = "b";
     extraConfig = ''
       # ijkl arrow key style pane selection
