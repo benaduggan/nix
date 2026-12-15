@@ -19,7 +19,6 @@ let
     # Push Notifications & Automations
     ntfy = "home-server-1:9090";
     n8n = "home-server-1:5678";
-    litellm = "home-server-1:4000";
     mcp = "home-server-1:4788";
     trmnl = "home-server-1:2300";
 

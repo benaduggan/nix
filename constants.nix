@@ -62,7 +62,7 @@ in
   harmoniaUpstreams = [
     {
       url = "http://${tailscaleIp.homeServer}:5000";
-      public_key = "home-server-cache-1:7YC6SEsTfQDD97tsYURuFIBDORxnfO0bcbt52V7olzE=";
+      public_key = "home-server-cache-2:gJeDmKyvCfwuPMJsHfyVSNutpX1iT/KtNE1JXAs5nvc=";
       priority = 5;
     }
   ];

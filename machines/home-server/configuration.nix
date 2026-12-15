@@ -33,16 +33,7 @@ in
 
   age.secrets = {
     grafana.file = ../../secrets/grafana.age;
-    ondeck.file = ../../secrets/ondeck-vars.age;
 
-    litellm = {
-      file = ../../secrets/litellm.age;
-      mode = "644";
-    };
-    openwebui = {
-      file = ../../secrets/openwebui.age;
-      mode = "644";
-    };
     n8n = {
       file = ../../secrets/n8n.age;
       mode = "644";
@@ -171,27 +162,6 @@ in
   networking.firewall.enable = false;
 
   systemd.services = {
-    # engineer-on-deck = {
-    #   path = [ pkgs.gawk pkgs.gnugrep pkgs.curlMinimal ];
-    #   script = ''
-    #     # get the google sheet url and slack webhook url from secrets
-    #     export $(${pkgs.gnugrep}/bin/grep -v '^#' ${config.age.secrets.ondeck.path} | xargs)
-
-    #     TMP_PATH=schedule.csv
-    #     TODAY=`date +"%-m/%-d/%Y"` # get the date without leading 0s
-    #     curl -L $GOOGLE_PUBLIC_URL -o $TMP_PATH
-    #     SLACK_ID=`cat $TMP_PATH | grep $TODAY | awk -F, '{print $3}'` # get the slack id from todays row
-    #     JSON='{"slack_user_id": "'$SLACK_ID'"}'
-    #     rm $TMP_PATH
-    #     curl -X POST -H "Content-type: application/json" -d "$JSON" $SLACK_WEBHOOK_URL
-    #   '';
-    #   serviceConfig = {
-    #     User = "root";
-    #     Type = "oneshot";
-    #   };
-    #   startAt = "Mon..Fri 09:50";
-    # };
-
     greenhouse-service =
       let
         myPython = pkgs.python313.withPackages (p: with p; [
@@ -242,25 +212,6 @@ in
       image = "ghcr.io/home-assistant/home-assistant:2026.10.4";
       volumes = [ "home-assistant:/config" ];
       environment.TZ = "US/Eastern";
-      extraOptions = [
-        "--network=host"
-      ];
-    };
-
-    containers.litellm = {
-      # https://github.com/BerriAI/litellm/releases
-      image = "ghcr.io/berriai/litellm:v1.106.4";
-      environmentFiles = [ config.age.secrets.litellm.path ];
-      extraOptions = [
-        "--network=host"
-      ];
-    };
-
-    containers.openwebui = {
-      # https://github.com/open-webui/open-webui
-      image = "ghcr.io/open-webui/open-webui:v0.12.4";
-      volumes = [ "open-webui:/app/backend/data" ];
-      environmentFiles = [ config.age.secrets.openwebui.path ];
       extraOptions = [
         "--network=host"
       ];
@@ -374,19 +325,6 @@ in
         "--network=host"
       ];
     };
-  };
-
-  # currently being used for litellm backend -- no backups or anything 😅
-  services.postgresql = {
-    enable = true;
-    enableTCPIP = true;
-    ensureDatabases = [ "litellm" ];
-    authentication = pkgs.lib.mkOverride 10 ''
-      #type database  DBuser  auth-method
-      local all       all     trust
-      host all all 127.0.0.1/32 trust
-      host all all ::1/128 trust
-    '';
   };
 
   services.alloy.lokiUrl = "http://localhost:${toString common.ports.loki}/loki/api/v1/push";

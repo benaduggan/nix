@@ -11,7 +11,6 @@ in
   # home server
   "grafana.age".publicKeys = homeServer;
   "harmonia.age".publicKeys = homeServer;
-  "ondeck-vars.age".publicKeys = homeServer;
   "home-self-runner.age".publicKeys = homeServer;
 
   # vaultwarden (master + standbys)
@@ -20,9 +19,7 @@ in
   # beast
   "beast-self-runner.age".publicKeys = beast;
 
-  # litellm / AI stack (home server)
-  "litellm.age".publicKeys = homeServer;
-  "openwebui.age".publicKeys = homeServer;
+  # AI / apps stack (home server)
   "n8n.age".publicKeys = homeServer;
   "executor.age".publicKeys = homeServer;
   "obsidian-mcp.age".publicKeys = homeServer;
