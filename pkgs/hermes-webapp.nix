@@ -9,22 +9,23 @@
 let
   inherit (hermes-agent) version src;
 in
-stdenv.mkDerivation {
+stdenv.mkDerivation (finalAttrs: {
   pname = "hermes-webapp";
   inherit version src;
 
+  pnpmWorkspaces = [ "{./apps/desktop}..." ];
+
   pnpmDeps = fetchPnpmDeps {
-    pname = "hermes-webapp";
-    inherit version src pnpm;
-    fetcherVersion = 4;
+    inherit (finalAttrs) pname version src pnpmWorkspaces;
+    inherit pnpm;
+    fetcherVersion = 5;
     prePnpmInstall = ''
       export NIX_NPM_REGISTRY=''${NIX_NPM_REGISTRY:-https://registry.npmjs.org/}
       export PATH=${nodejs_26}/bin:$PATH
     '';
-    hash = "sha256-xTIR8dmv9h3YcxraJ4V++ew9wLYut/1ECBzUeY0bHMs=";
+    hash = "sha256-NNBUCpLmbqEO+18Q2MIepELepAM8U4G2WuR90md4jZ0=";
   };
 
-  pnpmWorkspaces = [ "{./apps/desktop}..." ];
   ELECTRON_SKIP_BINARY_DOWNLOAD = 1;
 
   nativeBuildInputs = [
@@ -54,4 +55,4 @@ stdenv.mkDerivation {
     homepage = "https://github.com/NousResearch/hermes-agent";
     license = lib.licenses.mit;
   };
-}
+})
