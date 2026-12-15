@@ -15,7 +15,8 @@ let
       for bin in hermes hermes-agent; do
         rm "$out/bin/$bin"
         makeWrapper "${pkgs.hermes-agent}/bin/$bin" "$out/bin/$bin" \
-          --suffix PYTHONPATH : "${firecrawlPythonPath}"
+          --suffix PYTHONPATH : "${firecrawlPythonPath}" \
+          --set-default HERMES_WEBAPP_DIST "${pkgs.hermes-webapp}"
       done
     '';
   };
@@ -33,12 +34,13 @@ in
       # Chromium plenty of /dev/shm (Podman defaults to 64m).
       extraOptions = [ "--init" "--shm-size=1g" ];
 
-      # Gateway API (8642) is published tailnet-only so hermes-webui (and
-      # tailnet devices) can reach it; Webhook listener (8644) stays loopback-
-      # only for pebble-hermes-shim.
+      # Gateway API (8642) is published tailnet-only; Webhook listener (8644)
+      # stays loopback-only for pebble-hermes-shim; native Webapp (9120) is
+      # published tailnet-only behind Caddy at https://pooka.ts.digdug.dev.
       ports = [
         "${tailnetIp}:8642:8642"
         "127.0.0.1:8644:8644"
+        "${tailnetIp}:9120:9120"
       ];
 
       # No host directories mounted (Obsidian is already exposed via MCP).
@@ -190,6 +192,13 @@ in
           enabled = true;
           host = "0.0.0.0";
           port = 8642;
+        };
+
+        webapp = {
+          enabled = true;
+          host = "0.0.0.0";
+          port = 9120;
+          public_url = "https://pooka.ts.digdug.dev";
         };
 
         mcp_servers.executor = {

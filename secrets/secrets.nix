@@ -25,7 +25,6 @@ in
   "obsidian-mcp.age".publicKeys = homeServer;
   "pebble-webhook-secret.age".publicKeys = homeServer;
   "hermes-webhook-secret.age".publicKeys = homeServer;
-  "hermes-webui.age".publicKeys = homeServer;
   "hermes-pooka.age".publicKeys = homeServer;
   "terminus.age".publicKeys = homeServer;
   "recipes.age".publicKeys = homeServer;

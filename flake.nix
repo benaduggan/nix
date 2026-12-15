@@ -70,9 +70,10 @@
           config.allowUnfree = true;
           overlays = [
             self.overlays.default
-            (_final: _prev:
+            (final: _prev:
               optionalAttrs (inputs.jacobi.legacyPackages ? ${system}) {
                 inherit (inputs.jacobi.legacyPackages.${system}.pkgs) hermes-agent pog;
+                hermes-webapp = final.callPackage ./pkgs/hermes-webapp.nix { };
               })
           ];
         }

@@ -4,7 +4,7 @@ let
 
   # Tailnet-only routes served under https://<name>.ts.digdug.dev
   routes = {
-    pooka = "${home}:8790";
+    pooka = "${home}:9120";
     grafana = "${home}:2342";
     greenhouse = "${home}:7000";
   };

@@ -1,4 +1,4 @@
-# Sandboxed Hermes Agent ("pooka") + Hermes WebUI on home-server.
+# Sandboxed Hermes Agent ("pooka") on home-server.
 #
 # Uses jpetrucciani/nix's multi-instance rootless Podman module
 # (hosts/modules/servers/hermes-agent.nix) so `pooka` runs in an isolated,
@@ -21,24 +21,16 @@ in
     "${inputs.jacobi}/hosts/modules/servers/hermes-agent.nix"
     ./pooka.nix
     ./webhooks.nix
-    ./webui.nix
   ];
 
   _module.args.hermesCfg = {
     inherit tailnetIp pookaUid;
   };
 
-  # Pin the hermes-pooka group GID to match pookaUid so hermes-webui can run
-  # with the exact same UID/GID and share /var/lib/hermes-agent/pooka/hermes.
+  # Pin the hermes-pooka group GID to match pookaUid.
   users.groups.hermes-pooka.gid = pookaUid;
 
   age.secrets = {
-    hermesWebui = {
-      file = ../../../secrets/hermes-webui.age;
-      mode = "400";
-      owner = "root";
-      group = "root";
-    };
     hermesPooka = {
       file = ../../../secrets/hermes-pooka.age;
       mode = "0400";

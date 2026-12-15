@@ -305,7 +305,7 @@ in
 
     containers.recipes = {
       # https://github.com/benaduggan/recipes
-      image = "ghcr.io/benaduggan/recipes:2026-11-30.2";
+      image = "ghcr.io/benaduggan/recipes:2026-12-15.1";
       user = vaultUidGid;
       volumes = [
         "/home/${common.username}/containers/mounts/recipes:/data"
