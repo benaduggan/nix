@@ -35,7 +35,7 @@ let
         ${lib.concatMapStringsSep "\n      " (role: "action add role ${role}") roles}
       }
     '')
-    users);
+    (lib.filterAttrs (_: roles: roles != [ ]) users));
 in
 {
   services.caddy = {
