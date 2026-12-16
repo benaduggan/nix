@@ -179,6 +179,7 @@ in
         };
 
         discord = {
+          gateway_restart_notification = false;
           require_mention = true;
           auto_thread = true;
           thread_require_mention = false;
@@ -186,6 +187,10 @@ in
           history_backfill_limit = 50;
           reactions = true;
           voice_fx.enabled = false;
+        };
+
+        platforms.ntfy = {
+          gateway_restart_notification = false;
         };
 
         gateway.api_server = {
