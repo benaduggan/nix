@@ -11,6 +11,29 @@ let
   vaultUid = if vaultUserCfg.uid == null then 1000 else vaultUserCfg.uid;
   vaultGid = config.users.groups.${vaultUserCfg.group}.gid;
   vaultUidGid = "${toString vaultUid}:${toString vaultGid}";
+
+  mkRecipesContainer = { mountName, port, publicBaseUrl, defaultAltitudeFt ? "5300" }: {
+    # https://github.com/benaduggan/recipes
+    image = "ghcr.io/benaduggan/recipes:2026-12-15.1";
+    user = vaultUidGid;
+    volumes = [
+      "/home/${common.username}/containers/mounts/${mountName}:/data"
+    ];
+    environment = {
+      NODE_ENV = "production";
+      HOST = "0.0.0.0";
+      PORT = toString port;
+      DATA_DIR = "/data";
+      TZ = "America/Denver";
+      PUBLIC_BASE_URL = publicBaseUrl;
+      DEFAULT_ALTITUDE_FT = defaultAltitudeFt;
+      AI_MODEL = "openai/gpt-6-luna";
+    };
+    environmentFiles = [ config.age.secrets.recipes.path ];
+    extraOptions = [
+      "--network=host"
+    ];
+  };
 in
 {
   imports =
@@ -126,6 +149,9 @@ in
     "d /home/${common.username}/containers/mounts/recipes 0755 ${common.username} users -"
     "d /home/${common.username}/containers/mounts/recipes/uploads 0755 ${common.username} users -"
     "d /home/${common.username}/containers/mounts/recipes/backups 0755 ${common.username} users -"
+    "d /home/${common.username}/containers/mounts/recipes-williamson 0755 ${common.username} users -"
+    "d /home/${common.username}/containers/mounts/recipes-williamson/uploads 0755 ${common.username} users -"
+    "d /home/${common.username}/containers/mounts/recipes-williamson/backups 0755 ${common.username} users -"
   ];
 
   services.vaultwardenReplication = {
@@ -303,27 +329,18 @@ in
       ];
     };
 
-    containers.recipes = {
-      # https://github.com/benaduggan/recipes
-      image = "ghcr.io/benaduggan/recipes:2026-12-15.1";
-      user = vaultUidGid;
-      volumes = [
-        "/home/${common.username}/containers/mounts/recipes:/data"
-      ];
-      environment = {
-        NODE_ENV = "production";
-        HOST = "0.0.0.0";
-        PORT = "3110";
-        DATA_DIR = "/data";
-        TZ = "America/Denver";
-        PUBLIC_BASE_URL = "https://recipes.digdug.dev";
-        DEFAULT_ALTITUDE_FT = "5300";
-        AI_MODEL = "openai/gpt-6-luna";
-      };
-      environmentFiles = [ config.age.secrets.recipes.path ];
-      extraOptions = [
-        "--network=host"
-      ];
+    containers.recipes = mkRecipesContainer {
+      mountName = "recipes";
+      port = 3110;
+      publicBaseUrl = "https://recipes.digdug.dev";
+      defaultAltitudeFt = "5300";
+    };
+
+    containers.recipes-williamson = mkRecipesContainer {
+      mountName = "recipes-williamson";
+      port = 3111;
+      publicBaseUrl = "https://recipes.williamson.digdug.dev";
+      defaultAltitudeFt = "0";
     };
   };
 

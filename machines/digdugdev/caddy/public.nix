@@ -6,6 +6,29 @@ let
     '';
   };
 
+  mkRecipesVhost = { authPolicy, upstream }: {
+    extraConfig = ''
+      encode zstd gzip
+      ${securityHeaders}
+
+      # Allow ONLY read-only GET/HEAD requests for locked-down public share links,
+      # scoped share photos, and static assets without Google auth.
+      @public_share {
+        method GET HEAD
+        path /share/* /api/share-media/* /assets/* /icons/* /manifest.json /favicon.svg /robots.txt
+      }
+
+      handle @public_share {
+        reverse_proxy ${upstream}
+      }
+
+      handle {
+        authorize with ${authPolicy}
+        reverse_proxy ${upstream}
+      }
+    '';
+  };
+
   securityHeaders = ''
     header {
       X-Content-Type-Options nosniff
@@ -106,25 +129,14 @@ in
       }
     '';
 
-    "recipes.digdug.dev".extraConfig = ''
-      encode zstd gzip
-      ${securityHeaders}
+    "recipes.digdug.dev" = mkRecipesVhost {
+      authPolicy = "recipes_auth";
+      upstream = "home-server-1:3110";
+    };
 
-      # Allow ONLY read-only GET/HEAD requests for locked-down public share links,
-      # scoped share photos, and static assets without Google auth.
-      @public_share {
-        method GET HEAD
-        path /share/* /api/share-media/* /assets/* /icons/* /manifest.json /favicon.svg /robots.txt
-      }
-
-      handle @public_share {
-        reverse_proxy home-server-1:3110
-      }
-
-      handle {
-        authorize with recipes_auth
-        reverse_proxy home-server-1:3110
-      }
-    '';
+    "recipes.williamson.digdug.dev" = mkRecipesVhost {
+      authPolicy = "williamson_recipes_auth";
+      upstream = "home-server-1:3111";
+    };
   };
 }
