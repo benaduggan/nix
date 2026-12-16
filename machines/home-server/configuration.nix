@@ -203,19 +203,12 @@ in
     obsidian-autocommit = {
       path = [ pkgs.git pkgs.openssh ];
       script = ''
-        cd /home/${common.username}/syncthing/obsidian
-        git add -A
-        if git diff --cached --quiet; then
-          echo "no changes to commit"
-          exit 0
-        fi
-        git -c user.name="home-server" -c user.email="${common.email}" \
-          commit -m "auto: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-        git push
+        exec ${pkgs.bash}/bin/bash ${./obsidian-autocommit.sh} "${common.email}"
       '';
       serviceConfig = {
         User = common.username;
         Type = "oneshot";
+        WorkingDirectory = "/home/${common.username}/syncthing/obsidian";
       };
       startAt = "*:0/15";
     };

@@ -1,6 +1,11 @@
 name: checks
 on: { workflow_dispatch, push }
 jobs:
+  obsidian-autocommit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash machines/home-server/obsidian-autocommit-test.sh
   statix:
     runs-on: ubuntu-latest
     steps:
