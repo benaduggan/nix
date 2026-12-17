@@ -24,7 +24,7 @@ in
       ./hardware-configuration.nix
       ../../modules/audiobookshelf.nix
       ../../modules/calibre-web.nix
-      ../../modules/strata.nix
+      ./llama-cpp
     ];
 
   # Bootloader.
@@ -187,77 +187,6 @@ in
   systemd.user.services.sunshine.environment.LD_LIBRARY_PATH =
     lib.makeLibraryPath [ nixpkgs-beast-pkgs.vulkan-loader ];
 
-  services.llama-cpp = {
-    enable = false;
-    package = common.jacobiLegacy.pkgs.llama-cpp-cuda-latest;
-    settings = {
-      host = "0.0.0.0";
-      port = 8015;
-      # No top-level model: Pi's /llama needs the multi-model router.
-      no-models-autoload = true;
-      # Presets pair the existing flat model files with their projector without
-      # exposing the projector as a separate model. Downloads use LLAMA_CACHE.
-      models-preset = pkgs.writeText "llama-cpp-models.ini" ''
-        version = 1
-
-        [Qwen3.8-27B-UD-Q4_K_XL]
-        model = /opt/box/models/Qwen3.8-27B-UD-Q4_K_XL.gguf
-        mmproj = /opt/box/models/Qwen3.8-27B-mmproj-BF16.gguf
-        no-mmproj-offload = true
-        reasoning-effort = low
-        temp = 1.0
-        top-k = 20
-        min-p = 0
-        top-p = 0.95
-        spec-type = draft-mtp
-        spec-draft-n-max = 2
-      '';
-      ctx-size = 65536;
-      n-gpu-layers = "all";
-      ctx-checkpoints = 32;
-      checkpoint-min-step = 0;
-      jinja = true;
-      flash-attn = "on";
-      cache-type-k = "q8_0";
-      cache-type-v = "q8_0";
-      # no-mmap = true;
-      batch-size = 1024;
-      ubatch-size = 1024;
-      sleep-idle-seconds = 300;
-    };
-  };
-
-  # Local Qwen3.8-Flash-Next (125B MoE) over an OpenAI/Anthropic-compatible API.
-  # The 3090 (24 GB) takes the weights that fit; the rest lives in RAM.
-  # First start downloads ~70 GB of model weights into stateDir.
-  services.strata = {
-    enable = true;
-    family = "qwen"; # original Qwen3.8-Flash-Next ("swift" is the ~1.8x faster distill)
-    model = "IQ3_S"; # best quality (~62 GB RAM; beast has 128 GB)
-    context = 131072; # 128k
-    stateDir = "/mnt/massive/strata"; # ~70 GB of weights on the data partition, not /
-    host = "0.0.0.0";
-    port = 8015;
-    reasoningEffort = "low";
-    reasoningBudgetTokens = 8192;
-    reasoningCloseRetry = true;
-    reasoningLoopRecovery = "recover";
-    effortPosition = "end";
-    extraEngineArgs = [
-      # INT8 keys + Q4_0 values: saves ~550 MB VRAM in --kv-resident 32768 for expert cache.
-      # Note: conversation snapshots cannot restore across different KV formats.
-      "--kv k8v4"
-      # Spread 6 prompt checkpoints across history instead of keeping only the most recent 6 (helps after pi history rewrites).
-      "--prompt-cache-spread"
-      # Auto-sizer caps at 8192 MiB / 4 slots; raise both to keep more sessions parked in RAM.
-      "--conversation-cache-slots 6"
-      "--conversation-cache-mib 12288"
-      # 12 periodic checkpoints (~1.4 GB RAM/session) + 1 evictable near-tail checkpoint. Do not lower --prompt-cache-every.
-      "--prompt-cache 12"
-      "--prompt-cache-tail"
-    ];
-  };
-
   virtualisation.podman = {
     enable = true;
     dockerCompat = true;
@@ -272,13 +201,13 @@ in
     group = "root";
   };
 
-  # Yield CPU/IO to Strata inference and desktop workloads, and cap memory
-  # pressure so heavy builds never push Strata's pinned weights into swap.
+  # Yield CPU/IO to llama-cpp inference and desktop workloads, and cap memory
+  # pressure so heavy builds never evict RAM-resident weights or prompt cache.
   nix = {
     daemonCPUSchedPolicy = "idle";
     daemonIOSchedClass = "idle";
   };
-  systemd.services.nix-daemon.serviceConfig.MemoryHigh = "48G";
+  systemd.services.nix-daemon.serviceConfig.MemoryHigh = "24G";
 
   services.github-runners.nix-repo-beast = {
     enable = true;

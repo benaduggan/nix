@@ -86,18 +86,12 @@
           cudaCapabilities = [ "8.6" ];
         };
         overlays = [
-          (final: prev:
-            let
-              strata = inputs.jacobi.legacyPackages.x86_64-linux.strata.ampere;
-            in
-            {
-              sunshine = prev.sunshine.override {
-                cudaSupport = true;
-                inherit (final) cudaPackages;
-              };
-              inherit strata;
-              strata-engine = strata.engine;
-            })
+          (final: prev: {
+            sunshine = prev.sunshine.override {
+              cudaSupport = true;
+              inherit (final) cudaPackages;
+            };
+          })
         ];
       };
 
@@ -178,7 +172,7 @@
             inherit (pkgs) firefox-unwrapped ungoogled-chromium ffmpeg;
           };
           requiredSubstitutes-beast = {
-            inherit (beastPkgs) sunshine strata-engine;
+            inherit (beastPkgs) sunshine;
             inherit (beastPkgs.cudaPackages) cudatoolkit cudnn cuda_cudart;
           };
         }
