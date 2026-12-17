@@ -23,6 +23,7 @@ in
   "n8n.age".publicKeys = homeServer;
   "executor.age".publicKeys = homeServer;
   "obsidian-mcp.age".publicKeys = homeServer;
+  "obsidian-autocommit-ntfy.age".publicKeys = homeServer;
   "pebble-webhook-secret.age".publicKeys = homeServer;
   "hermes-webhook-secret.age".publicKeys = homeServer;
   "hermes-pooka.age".publicKeys = homeServer;

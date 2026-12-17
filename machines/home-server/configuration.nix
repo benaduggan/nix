@@ -2,10 +2,13 @@
 # your system.  Help is available in the configuration.nix(5) man page
 # and in the NixOS manual (accessible by running ‘nixos-help’).
 
-{ common, config, pkgs, ... }:
+{ common, config, lib, pkgs, ... }:
 
 let
   obsidianVaultDir = "/home/${common.username}/syncthing/obsidian/mindmap";
+  obsidianNtfySecret = ../../secrets/obsidian-autocommit-ntfy.age;
+  obsidianNtfyEnabled = builtins.pathExists obsidianNtfySecret;
+  ntfyPort = 9090;
   obsidianMcpImage = "ghcr.io/es617/obsidian-sync-mcp:v0.9.0";
   vaultUserCfg = config.users.users.${common.username};
   vaultUid = if vaultUserCfg.uid == null then 1000 else vaultUserCfg.uid;
@@ -84,6 +87,13 @@ in
     recipes = {
       file = ../../secrets/recipes.age;
       mode = "400";
+      owner = "root";
+      group = "root";
+    };
+  } // lib.optionalAttrs obsidianNtfyEnabled {
+    obsidianAutocommitNtfy = {
+      file = obsidianNtfySecret;
+      mode = "0400";
       owner = "root";
       group = "root";
     };
@@ -211,6 +221,27 @@ in
         WorkingDirectory = "/home/${common.username}/syncthing/obsidian";
       };
       startAt = "*:0/15";
+    } // lib.optionalAttrs obsidianNtfyEnabled {
+      unitConfig.OnFailure = "obsidian-autocommit-notify.service";
+    };
+  } // lib.optionalAttrs obsidianNtfyEnabled {
+    obsidian-autocommit-notify = {
+      description = "Send an ntfy alert when Obsidian auto-sync fails";
+      wants = [ "ntfy-sh.service" ];
+      after = [ "ntfy-sh.service" ];
+      path = [ pkgs.coreutils pkgs.curl ];
+      script = ''
+        exec ${pkgs.bash}/bin/bash ${./obsidian-autocommit-notify.sh} http://127.0.0.1:${toString ntfyPort}
+      '';
+      serviceConfig = {
+        Type = "oneshot";
+        DynamicUser = true;
+        StateDirectory = "obsidian-autocommit-notify";
+        StateDirectoryMode = "0700";
+        LoadCredential = "ntfy:${config.age.secrets.obsidianAutocommitNtfy.path}";
+        TimeoutStartSec = "20s";
+        ProtectHome = true;
+      };
     };
   };
 
@@ -538,7 +569,7 @@ in
     enable = true;
     settings = {
       base-url = "https://ntfy.digdug.dev";
-      listen-http = "0.0.0.0:9090";
+      listen-http = "0.0.0.0:${toString ntfyPort}";
       enable-login = true;
       auth-default-access = "deny-all";
       behind-proxy = true;

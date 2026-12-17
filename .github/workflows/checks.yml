@@ -6,6 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: bash machines/home-server/obsidian-autocommit-test.sh
+      - run: python3 machines/home-server/obsidian-autocommit-notify-test.py
   statix:
     runs-on: ubuntu-latest
     steps:

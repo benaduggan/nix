@@ -77,7 +77,32 @@ TranscriptTonic webhook to https://n8n.digdug.dev/webhook/abb342bd-72d7-4676-8bc
 
 `obsidian-autocommit.timer` runs every 15 minutes on the home server. The job fetches GitHub's `main` before auto-committing local vault edits. It fast-forwards when possible, merges clean divergence without rewriting commits, and fails instead of choosing a side when changes overlap. It retries unpushed commits on the next run, even with a clean worktree. It does not stash, reset, clean, or force-push. Syncthing and the server-side vault writers can still edit files independently of Git; this is not a backup or a guarantee against simultaneous edits.
 
-- After deploying, run `sudo systemctl start obsidian-autocommit.service` and inspect `sudo journalctl -u obsidian-autocommit.service -n 50 --no-pager`. Alert on persistent failures or a stale last successful run; a remote failure should be visible, not silently ignored.
+- After deploying, run `sudo systemctl start obsidian-autocommit.service` and inspect `sudo journalctl -u obsidian-autocommit.service -n 50 --no-pager`. The optional ntfy hook below alerts on failures; use an independent heartbeat if you also need to detect outages of the home server.
 - Keep Git automation on one host. Keep `.git` out of Syncthing and don't force-push or rewrite the vault's `main` history. Edit a note from one side at a time where possible, especially when a GitHub PR touches a note open on another device.
 - On a conflict, stop the timer, make sure the service has finished, and pause other vault writers before manual repair. Copy the checkout (including untracked files and `.git`) to a location outside the synced folder before reconciling; then inspect `git status` and the local/remote history, keep both versions where needed, and resume the timer. Don't bulk-delete Syncthing conflict copies.
 - Enable [Syncthing file versioning](https://docs.syncthing.net/users/versioning) where useful. It archives versions replaced by **other** devices, not local edits on that device. Keep a separate versioned backup of the vault and its Git history, outside the synced tree, and test a restore. GitHub history doesn't capture edits that never made it into a commit, or ignored files.
+
+### Enable ntfy failure alerts
+
+1. On the ntfy server, create a dedicated non-admin publisher and grant it only
+   write access to the intended topic. With the CLI pointed at the running
+   server's auth database, use `ntfy user add obsidian-sync`,
+   `ntfy access obsidian-sync YOUR_TOPIC wo`, and
+   `ntfy token add obsidian-sync`. The phone subscribes separately with its
+   existing read permissions.
+2. From `secrets/`, run `agenix -e obsidian-autocommit-ntfy.age` (use an
+   authorized identity when editing an existing file). Put the exact topic on the
+   first line and the generated `tk_…` token on the second line, as plain values
+   without labels or quotes. Add **only the encrypted .age file** to Git before
+   rebuilding the flake. Without it, vault sync still works but no ntfy hook
+   is installed. Never put the token in Nix config, command arguments, or logs.
+3. After deploying, run
+   `sudo systemctl start obsidian-autocommit-notify.service` once to test the
+   notification without breaking sync. Check the phone and
+   `sudo journalctl -u obsidian-autocommit-notify.service -n 30 --no-pager`.
+
+Systemd hands the decrypted credential only to the notification service. It
+publishes through the local ntfy listener and sends no filenames or logs. One
+successful alert per hour is allowed, including manual tests. Failed deliveries
+don't use up the cooldown, so the next failed sync can retry. A powered-off
+server or unavailable ntfy instance cannot deliver an alert itself.
