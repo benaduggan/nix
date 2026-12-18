@@ -12,7 +12,7 @@ let
         "-DLLAMA_USE_PREBUILT_UI"
       ];
     in
-    !(builtins.any (p: builtins.substring 0 (builtins.stringLength p) f == p) prefixes);
+      !(builtins.any (p: builtins.substring 0 (builtins.stringLength p) f == p) prefixes);
 in
 base.overrideAttrs (old: {
   version = "13439-master";
