@@ -285,7 +285,7 @@ in
 
     containers.homeassistant = {
       # https://github.com/home-assistant/core
-      image = "ghcr.io/home-assistant/home-assistant:2026.10.4";
+      image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
       volumes = [ "home-assistant:/config" ];
       environment.TZ = "US/Eastern";
       extraOptions = [

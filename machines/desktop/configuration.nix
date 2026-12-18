@@ -176,7 +176,7 @@ in
     containers.homeassistant = {
       volumes = [ "home-assistant:/config" ];
       environment.TZ = "US/Eastern";
-      image = "ghcr.io/home-assistant/home-assistant:2026.8.3";
+      image = "ghcr.io/home-assistant/home-assistant:2026.12.2";
       extraOptions = [
         "--network=host"
       ];
