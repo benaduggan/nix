@@ -87,6 +87,12 @@ in
       owner = "root";
       group = "root";
     };
+    obsidianAutocommitNtfy = {
+      file = ../../secrets/obsidian-autocommit-ntfy.age;
+      mode = "400";
+      owner = "root";
+      group = "root";
+    };
   };
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
@@ -187,6 +193,9 @@ in
 
   networking.firewall.enable = false;
 
+  programs.ssh.knownHosts."github.com".publicKey =
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl";
+
   systemd.services = {
     greenhouse-service =
       let
@@ -201,21 +210,62 @@ in
       };
 
     obsidian-autocommit = {
-      path = [ pkgs.git pkgs.openssh ];
+      path = [ pkgs.git pkgs.openssh pkgs.curl ];
       script = ''
-        cd /home/${common.username}/syncthing/obsidian
-        git add -A
-        if git diff --cached --quiet; then
-          echo "no changes to commit"
-          exit 0
+        set -euo pipefail
+        export GIT_TERMINAL_PROMPT=0
+
+        notify_failure() {
+          local rc=$?
+          if [[ $rc -ne 0 && -n "''${NTFY_TOKEN:-}" ]]; then
+            curl -fsS --max-time 10 \
+              -H "Authorization: Bearer $NTFY_TOKEN" \
+              -H "Title: Obsidian sync failed" \
+              -H "Tags: warning" \
+              -d "obsidian-autocommit failed on home-server (exit $rc). Check: journalctl -u obsidian-autocommit -n 50" \
+              "https://ntfy.digdug.dev/ben-phone" >/dev/null || true
+          fi
+        }
+        trap notify_failure EXIT
+
+        if [[ "$(git branch --show-current)" != "main" ]]; then
+          echo "expected branch main" >&2
+          exit 1
         fi
-        git -c user.name="home-server" -c user.email="${common.email}" \
-          commit -m "auto: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-        git push
+
+        git fetch origin main
+
+        git_as_sync() {
+          git -c user.name="home-server" -c user.email="${common.email}" "$@"
+        }
+
+        if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+          :
+        elif git merge-base --is-ancestor HEAD FETCH_HEAD; then
+          git_as_sync merge --ff-only FETCH_HEAD
+        else
+          if [[ -n "$(git status --porcelain)" ]]; then
+            echo "diverged from origin/main with uncommitted local changes" >&2
+            exit 1
+          fi
+          git merge-tree --write-tree HEAD FETCH_HEAD >/dev/null
+          git_as_sync merge --no-edit FETCH_HEAD
+        fi
+
+        git add -A
+        if ! git diff --cached --quiet; then
+          git_as_sync commit -m "auto: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+        fi
+
+        if [[ "$(git rev-parse HEAD)" != "$(git rev-parse FETCH_HEAD)" ]]; then
+          git push origin main
+        fi
       '';
       serviceConfig = {
         User = common.username;
         Type = "oneshot";
+        WorkingDirectory = "/home/${common.username}/syncthing/obsidian";
+        EnvironmentFile = config.age.secrets.obsidianAutocommitNtfy.path;
       };
       startAt = "*:0/15";
     };
