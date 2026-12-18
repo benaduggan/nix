@@ -72,3 +72,9 @@ TranscriptTonic webhook to https://n8n.digdug.dev/webhook/abb342bd-72d7-4676-8bc
 - alerting (email)
 - greenhouse metrics and alerts
 - memory usage alerts
+
+## Obsidian Git sync
+
+`obsidian-autocommit` runs every 15 minutes to pull/commit/push `/home/bduggan/syncthing/obsidian`.
+
+Failure alerts post to `https://ntfy.digdug.dev/ben-phone` using `NTFY_TOKEN` from `secrets/obsidian-autocommit-ntfy.age`.
