@@ -295,7 +295,7 @@ in
 
     containers.n8n = {
       # https://github.com/n8n-io/n8n
-      image = "docker.n8n.io/n8nio/n8n:2.44.6";
+      image = "docker.n8n.io/n8nio/n8n:2.50.16";
       volumes = [
         "n8n_data:/home/node/.n8n"
         "/home/${common.username}/syncthing/obsidian/mindmap/n8n-drop:/n8n-drop"
