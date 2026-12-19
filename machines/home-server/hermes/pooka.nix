@@ -43,9 +43,17 @@ in
         "${tailnetIp}:9120:9120"
       ];
 
-      # No host directories mounted (Obsidian is already exposed via MCP).
+      # No host user directories mounted (Obsidian is already exposed via MCP);
+      # bind-mount Nix tzdata so glibc/CLI tools honor TZ=America/Denver.
       # State and persistent home live under /var/lib/hermes-agent/pooka/hermes.
-      mounts = { };
+      environment = {
+        TZ = "America/Denver";
+        TZDIR = "${pkgs.tzdata}/share/zoneinfo";
+      };
+      mounts = {
+        "/usr/share/zoneinfo".source = "${pkgs.tzdata}/share/zoneinfo";
+        "/etc/localtime".source = "${pkgs.tzdata}/share/zoneinfo/America/Denver";
+      };
 
       # Declarative Nix toolchain baked into the container image's PATH.
       packages = with pkgs; [
@@ -102,11 +110,11 @@ in
       # Unmanaged keys in /var/lib/hermes/config.yaml remain writable.
       settings = {
         model = {
-          default = "qwen3.8-flash-next-iq3_s";
+          default = "muse-glimmer-1.5-30b";
           provider = "custom";
           base_url = "http://beast:8015/v1";
           api_key = "\${env:BEAST_API_KEY}";
-          context_length = 131072;
+          context_length = 262144;
         };
 
         agent = {
@@ -117,6 +125,7 @@ in
           intent_ack_continuation = true;
           environment_hint = lib.concatStringsSep " " [
             "You run inside an isolated rootless Podman/Nix container with no host filesystem mounts."
+            "Local timezone is America/Denver (Mountain Time)."
             "Obsidian notes are ONLY accessible through the `executor` MCP tools — never via local `/home/bduggan/...` paths."
             "Pre-installed CLI tools already on PATH include: ffmpeg, ffprobe, chromium, python3, uv, uvx, node, npm, npx, bun, bunx, git, gh, rg, fd, jq, yq, sqlite3, curl, wget, which, file, tar, ps, and nix."
             "You can install/use additional tools on demand via `nix-shell -p <pkg>`, `uvx`, or `bunx`."
@@ -130,14 +139,15 @@ in
 
         tool_loop_guardrails.hard_stop_enabled = true;
 
-        # Keep background compaction/title calls fast and non-thinking so they
-        # don't stall Strata's single inference slot.
+        # Keep background compaction/title calls fast so they don't stall
+        # beast's single inference slot. Muse Glimmer 1.5 cannot disable
+        # reasoning and falls back to xhigh if "none" is passed, so use "low".
         auxiliary = {
           compression = {
-            reasoning_effort = "none";
+            reasoning_effort = "low";
             timeout = 300;
           };
-          title_generation.reasoning_effort = "none";
+          title_generation.reasoning_effort = "low";
         };
 
         terminal = {

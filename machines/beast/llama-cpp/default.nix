@@ -29,6 +29,7 @@ in
 
   systemd.services.llama-cpp = {
     unitConfig.RequiresMountsFor = [ "/mnt/massive" ];
+    path = [ pkgs.ffmpeg ];
     environment.LLAMA_CACHE = "/var/cache/llama-cpp";
     serviceConfig = {
       CacheDirectory = "llama-cpp";
@@ -38,7 +39,7 @@ in
   };
 
   systemd.services.llama-cpp-preload = {
-    description = "Warm-load Qwen3.8-Flash-Next into llama-cpp router";
+    description = "Warm-load Muse Glimmer 1.5 into llama-cpp router";
     wantedBy = [ "llama-cpp.service" ];
     after = [ "llama-cpp.service" ];
     partOf = [ "llama-cpp.service" ];
@@ -50,7 +51,7 @@ in
           if ${pkgs.curl}/bin/curl -sf http://127.0.0.1:8015/v1/models >/dev/null; then
             exec ${pkgs.curl}/bin/curl -sf -X POST http://127.0.0.1:8015/models/load \
               -H "Content-Type: application/json" \
-              -d '{"model":"qwen3.8-flash-next-iq3_s"}' >/dev/null
+              -d '{"model":"muse-glimmer-1.5-30b"}' >/dev/null
           fi
           sleep 1
         done

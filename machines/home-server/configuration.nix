@@ -299,8 +299,10 @@ in
       volumes = [
         "n8n_data:/home/node/.n8n"
         "/home/${common.username}/syncthing/obsidian/mindmap/n8n-drop:/n8n-drop"
+        "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
       ];
       environment = {
+        TZ = "America/Denver";
         GENERIC_TIMEZONE = "America/Denver";
         N8N_EDITOR_BASE_URL = "https://n8n.digdug.dev";
         N8N_TEMPLATES_ENABLED = "true";
@@ -318,8 +320,11 @@ in
       image = "ghcr.io/rhyssullivan/executor-selfhost:v1.6.10";
       volumes = [
         "executor-data:/data"
+        "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
       ];
-      environment = { };
+      environment = {
+        TZ = "America/Denver";
+      };
       environmentFiles = [ config.age.secrets.executor.path ];
       extraOptions = [
         "--network=host"
@@ -335,9 +340,11 @@ in
       volumes = [
         "obsidian-mcp-read:/data"
         "${obsidianVaultDir}:/vault:ro"
+        "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
       ];
       user = vaultUidGid;
       environment = {
+        TZ = "America/Denver";
         DATA_DIR = "/data";
         VAULT_PATH = "/vault";
         VAULT_NAME = "mindmap";
@@ -360,9 +367,11 @@ in
       volumes = [
         "obsidian-mcp-author:/data"
         "${obsidianVaultDir}:/vault"
+        "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
       ];
       user = vaultUidGid;
       environment = {
+        TZ = "America/Denver";
         DATA_DIR = "/data";
         VAULT_PATH = "/vault";
         VAULT_NAME = "mindmap";
