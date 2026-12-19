@@ -242,14 +242,31 @@ in
         if git merge-base --is-ancestor FETCH_HEAD HEAD; then
           :
         elif git merge-base --is-ancestor HEAD FETCH_HEAD; then
-          git_as_sync merge --ff-only FETCH_HEAD
+          git_as_sync merge --ff-only --no-overwrite-ignore FETCH_HEAD
         else
           if [[ -n "$(git status --porcelain)" ]]; then
             echo "diverged from origin/main with uncommitted local changes" >&2
             exit 1
           fi
-          git merge-tree --write-tree HEAD FETCH_HEAD >/dev/null
-          git_as_sync merge --no-edit FETCH_HEAD
+          merge_tree=$(git merge-tree --write-tree HEAD FETCH_HEAD)
+          # merge-tree does not inspect ignored files in the working tree.
+          git diff --no-renames --diff-filter=A --name-only -z HEAD "$merge_tree" |
+            while IFS= read -r -d "" path; do
+              ignored=$(git --literal-pathspecs ls-files --others --ignored --exclude-standard -- "$path")
+              if [[ -n "$ignored" ]]; then
+                printf "merge would overwrite an ignored local path at %q\n" "$path" >&2
+                exit 1
+              fi
+              while [[ "$path" == */* ]]; do
+                path="''${path%/*}"
+                if [[ -e "$path" || -L "$path" ]] && [[ ! -d "$path" || -L "$path" ]] &&
+                  git check-ignore --quiet -- "$path"; then
+                  printf "merge would overwrite an ignored local path at %q\n" "$path" >&2
+                  exit 1
+                fi
+              done
+            done
+          git_as_sync merge --no-edit --no-overwrite-ignore FETCH_HEAD
         fi
 
         git add -A
