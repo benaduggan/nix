@@ -663,7 +663,7 @@ in
       folders = {
         "obsidian" = {
           path = "/home/${common.username}/syncthing/obsidian";
-          devices = [ "magic-mbp" "desktop" "phone" "framework" ];
+          devices = [ "magic-mbp" "desktop" "phone" "framework" "paper-mbp" ];
           ignorePatterns = [
             ".git/"
             ".obsidian/"
