@@ -107,8 +107,6 @@
       "discord"
       "firefox"
       "google-chrome"
-      "karabiner-elements"
-      "notion"
       "raycast"
       "rectangle"
       "slack"
@@ -117,7 +115,7 @@
       "vlc"
       "windows-app"
     ];
-    # should install directly -> tailscale, docker, spotify, bruno
+    # should install directly -> tailscale, docker, spotify, bruno, obsidian
   };
 
   home-manager = {

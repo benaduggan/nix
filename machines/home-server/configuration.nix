@@ -651,6 +651,10 @@ in
           id = "4RSZHH5-KOJ7HCH-DTIEVJO-ITKGEAM-E5NM3FU-ASKUGVI-3QDLJ6S-PXG2GQ4";
           name = "magic-mbp.local";
         };
+        "paper-mbp" = {
+          id = "V4FOSHI-XYZ5P6W-QWLLEP3-RJ6VAGB-5GCZ3BU-A2NWWWE-LWDZIBM-HOASUAF";
+          name = "paper.local";
+        };
         "framework" = {
           id = "2COA4XH-IQPAPYO-JPHLX35-L2HC4WC-XR5VQSX-RKA4RL3-VA6FPUW-445HRQL";
           name = "bduggan-framework";
@@ -659,7 +663,7 @@ in
       folders = {
         "obsidian" = {
           path = "/home/${common.username}/syncthing/obsidian";
-          devices = [ "magic-mbp" "desktop" "phone" "framework" ];
+          devices = [ "magic-mbp" "desktop" "phone" "framework" "paper-mbp" ];
           ignorePatterns = [
             ".git/"
             ".obsidian/"
