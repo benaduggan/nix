@@ -1,6 +1,6 @@
 { common, config, lib, pkgs, ... }:
 let
-  immichVersion = "v4.0.0";
+  immichVersion = "v4.0.1";
   valkeyImage = "docker.io/valkey/valkey:9@sha256:3add1a336a920ea54770a001ab6feb3da5fceea96a40373a3a2cd469b815f0b7";
   postgresImage = "ghcr.io/immich-app/postgres:19-vectorchord1.5.0@sha256:863f1c5e9c787db7f8f3e3317eec2207d64d56e4798ef66b5cc7462f11e5cef4";
 

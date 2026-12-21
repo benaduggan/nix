@@ -1,7 +1,7 @@
 { common, config, lib, pkgs, ... }:
 let
   # Flip to true once /mnt/8tb has been switched to the new ext4 UUID and mounted.
-  enable8tbBackup = false;
+  enable8tbBackup = true;
 
   # Flip to true when ready to back up movies + tv (~760 GiB+) to the 2 TB Windows drive.
   enableDesktopMediaBackup = false;
