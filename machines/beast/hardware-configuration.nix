@@ -40,8 +40,8 @@
   };
 
   fileSystems."/mnt/8tb" = {
-    device = "/dev/disk/by-uuid/5EDA-6A8E";
-    fsType = "exfat";
+    device = "/dev/disk/by-uuid/751cf1a9-7721-41f3-a3ed-84f47161cca0";
+    fsType = "ext4";
     options = [ "nofail" "noatime" "x-systemd.automount" "x-systemd.idle-timeout=600" ];
   };
 

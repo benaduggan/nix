@@ -18,6 +18,8 @@ in
 
   # beast
   "beast-self-runner.age".publicKeys = beast;
+  "immich.age".publicKeys = beast;
+  "immich-restic.age".publicKeys = beast;
 
   # AI / apps stack (home server)
   "n8n.age".publicKeys = homeServer;

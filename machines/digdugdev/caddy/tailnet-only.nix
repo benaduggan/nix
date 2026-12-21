@@ -1,12 +1,14 @@
 { common, lib, ... }:
 let
   home = common.tailscaleIp.homeServer;
+  beast = common.tailscaleIp.beast;
 
   # Tailnet-only routes served under https://<name>.ts.digdug.dev
   routes = {
     pooka = "${home}:9120";
     grafana = "${home}:2342";
     greenhouse = "${home}:7000";
+    photos = "${beast}:${toString common.ports.immich}";
   };
 
   routeHandlers = lib.concatStringsSep "\n" (lib.mapAttrsToList

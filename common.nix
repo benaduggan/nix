@@ -52,6 +52,7 @@ in
       terminus = 2300;
       prometheus_node_exporter = 9002;
       alloy = 12345;
+      immich = 2283;
     };
 
   };

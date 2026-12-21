@@ -24,6 +24,8 @@ in
       ./hardware-configuration.nix
       ../../modules/audiobookshelf.nix
       ../../modules/calibre-web.nix
+      ./backups.nix
+      ./immich
       ./llama-cpp
     ];
 
@@ -85,7 +87,7 @@ in
     bduggan = {
       isNormalUser = true;
       description = "ben";
-      extraGroups = [ "networkmanager" "wheel" "podman" "docker" ];
+      extraGroups = [ "networkmanager" "wheel" "podman" "docker" "audiobookshelf" "calibre-web" "jellyfin" ];
       openssh.authorizedKeys.keys = common.authorizedKeys;
       packages = with pkgs; [
         #  thunderbird
@@ -172,6 +174,10 @@ in
     enable = true;
     libraryDir = "/mnt/massive/books/calibre/cl";
   };
+
+  systemd.services.jellyfin.serviceConfig.UMask = lib.mkForce "0027";
+  systemd.services.audiobookshelf.serviceConfig.UMask = lib.mkForce "0027";
+  systemd.services.calibre-web.serviceConfig.UMask = lib.mkForce "0027";
 
   services.sunshine = {
     enable = true;
