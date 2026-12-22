@@ -80,10 +80,12 @@ in
   systemd.tmpfiles.rules = [
     "d /var/www/digdug.dev 0755 deploy-blog deploy-blog -"
     "d /var/www/remi-bday 0755 bduggan users -"
-    "d /var/www/imgs 0755 quote-board quote-board -"
-    "Z /var/www/imgs 0755 quote-board quote-board -"
-    "f /var/www/index.html 0644 quote-board quote-board -"
-    "f /var/www/quotes.txt 0644 quote-board quote-board -"
+    "d /var/www/board 0755 quote-board quote-board -"
+    "d /var/www/board/imgs 0755 quote-board quote-board -"
+    "Z /var/www/board/imgs 0755 quote-board quote-board -"
+    "f /var/www/board/index.html 0644 quote-board quote-board -"
+    "d /var/lib/quote-board 0750 quote-board quote-board -"
+    "f /var/lib/quote-board/quotes.txt 0640 quote-board quote-board -"
   ];
 
   networking.firewall.enable = true;
@@ -129,8 +131,8 @@ in
       path = [ pkgs.jq pkgs.gawk pkgs.gnused pkgs.curlMinimal ];
       script = ''
         set -xe
-        HTML_OUTPUT_PATH=/var/www/index.html
-        QOUTES_PATH=/var/www/quotes.txt
+        HTML_OUTPUT_PATH=/var/www/board/index.html
+        QOUTES_PATH=/var/lib/quote-board/quotes.txt
 
         # get the google sheet url from agenix secret
         echo "Loading secrets from ${config.age.secrets.board.path}"
@@ -149,7 +151,7 @@ in
         QUOTE=$(printf '%s' "$QUOTE" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
         echo "Selected quote — name=$NAME quote=$QUOTE"
 
-        PHOTOS=(/var/www/imgs/$NAME/$NAME*.png /var/www/imgs/$NAME/$NAME*.jpg /var/www/imgs/$NAME/$NAME*.jpeg)
+        PHOTOS=(/var/www/board/imgs/$NAME/$NAME*.png /var/www/board/imgs/$NAME/$NAME*.jpg /var/www/board/imgs/$NAME/$NAME*.jpeg)
         PHOTOS=($(ls -1 "''${PHOTOS[@]}" 2>/dev/null)) || true
         PHOTO_COUNT=''${#PHOTOS[@]}
         echo "Found $PHOTO_COUNT photo(s) for $NAME"
@@ -159,7 +161,7 @@ in
           echo "No photos found, using fallback: $IMG_PATH"
         else
           RANDOM_INDEX=$(( RANDOM % PHOTO_COUNT ))
-          IMG_PATH="''${PHOTOS[$RANDOM_INDEX]#/var/www/}"
+          IMG_PATH="''${PHOTOS[$RANDOM_INDEX]#/var/www/board/}"
           echo "Selected photo: $IMG_PATH"
         fi
 

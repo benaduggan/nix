@@ -12,7 +12,7 @@ import glob
 from http.server import HTTPServer, BaseHTTPRequestHandler
 from email.parser import BytesParser
 
-IMGS_DIR = "/var/www/imgs"
+IMGS_DIR = "/var/www/board/imgs"
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10MB
 
 # PNG: 89 50 4E 47, JPEG: FF D8 FF

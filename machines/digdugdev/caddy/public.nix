@@ -122,7 +122,7 @@ in
       header {
         Cache-Control "no-cache, no-store, must-revalidate"
       }
-      root * /var/www
+      root * /var/www/board
       file_server
     '';
 
@@ -138,7 +138,7 @@ in
       }
 
       handle {
-        root * /var/www
+        root * /var/www/board
         file_server
       }
     '';
