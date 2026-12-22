@@ -1,4 +1,4 @@
-{ common, ... }:
+{ common, config, ... }:
 {
   imports = [
     ./auth.nix
@@ -14,6 +14,7 @@
   services.caddy = {
     enable = true;
     inherit (common) email;
+    environmentFile = config.age.secrets.caddy.path;
     package = common.jacobiLegacy._zaddy {
       plugins = p: [
         p.caddy-security

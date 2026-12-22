@@ -28,7 +28,7 @@ in
       path = "/etc/default/caddy";
       owner = "root";
       group = "root";
-      mode = "644";
+      mode = "0400";
     };
   };
 
