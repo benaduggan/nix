@@ -71,6 +71,14 @@ in
           ${userTransforms}
         }
 
+        authorization policy admin_auth {
+          set auth url https://auth.digdug.dev/oauth2/google
+          crypto key verify {env.JWT_SHARED_KEY}
+          allow roles authp/admin
+          validate bearer header
+          inject headers with claims
+        }
+
         authorization policy google_auth {
           set auth url https://auth.digdug.dev/oauth2/google
           crypto key verify {env.JWT_SHARED_KEY}

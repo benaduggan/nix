@@ -18,9 +18,35 @@ let
       health_timeout 3s
     }
   '';
+
+  primaryProxy = ''
+    reverse_proxy home-server-1:8000 {
+      ${stripAuthCookies}
+      fail_duration 30s
+      max_fails 1
+      health_uri /alive
+      health_interval 10s
+      health_timeout 3s
+      transport http {
+        dial_timeout 3s
+      }
+    }
+  '';
 in
 {
   services.caddy.virtualHosts."vault.digdug.dev".extraConfig = ''
+    header {
+      X-Content-Type-Options nosniff
+      X-Frame-Options SAMEORIGIN
+      Referrer-Policy strict-origin-when-cross-origin
+    }
+
+    @admin path /admin*
+    handle @admin {
+      authorize with admin_auth
+      ${primaryProxy}
+    }
+
     # Standbys serve reads and the minimum POST endpoints required to
     # authenticate. All other non-read requests stay pinned to the
     # primary so a standby can never acknowledge a vault mutation that
@@ -43,17 +69,7 @@ in
     }
 
     handle {
-      reverse_proxy home-server-1:8000 {
-        ${stripAuthCookies}
-        fail_duration 30s
-        max_fails 1
-        health_uri /alive
-        health_interval 10s
-        health_timeout 3s
-        transport http {
-          dial_timeout 3s
-        }
-      }
+      ${primaryProxy}
     }
 
     handle_errors {

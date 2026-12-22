@@ -8,6 +8,7 @@ let
 
   mkProxy = target: {
     extraConfig = ''
+      ${proxySecurityHeaders}
       reverse_proxy ${target} {
         ${stripAuthCookies}
       }
@@ -47,18 +48,24 @@ let
     }
   '';
 
+  proxySecurityHeaders = ''
+    header {
+      X-Content-Type-Options nosniff
+      X-Frame-Options SAMEORIGIN
+      Referrer-Policy strict-origin-when-cross-origin
+    }
+  '';
+
   # Simple reverse proxy passthroughs
   proxyHosts = lib.mapAttrs' (sub: target: lib.nameValuePair "${sub}.digdug.dev" (mkProxy target)) {
     # Push Notifications & Automations
     ntfy = "home-server-1:9090";
-    n8n = "home-server-1:5678";
     mcp = "home-server-1:4788";
     trmnl = "home-server-1:2300";
 
     # Content Hosting
     audio = "beast:8000";
     books = "beast:8083";
-    sink = "localhost:8080";
     padre = "pi-memes:42617";
 
     # Home Assistants
@@ -78,7 +85,26 @@ in
 
     "java.digdug.dev".extraConfig = ''
       root * /var/www/java
+      ${proxySecurityHeaders}
       file_server
+    '';
+
+    "n8n.digdug.dev".extraConfig = ''
+      ${proxySecurityHeaders}
+
+      @webhooks path /webhook/* /webhook-test/*
+      handle @webhooks {
+        reverse_proxy home-server-1:5678 {
+          ${stripAuthCookies}
+        }
+      }
+
+      handle {
+        authorize with admin_auth
+        reverse_proxy home-server-1:5678 {
+          ${stripAuthCookies}
+        }
+      }
     '';
 
     "remi-bday.digdug.dev".extraConfig = ''
