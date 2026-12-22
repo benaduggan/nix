@@ -100,7 +100,6 @@ in
     virtualHosts."auth.digdug.dev".extraConfig = ''
       authenticate with auth_portal
       encode gzip
-      file_server
     '';
   };
 }

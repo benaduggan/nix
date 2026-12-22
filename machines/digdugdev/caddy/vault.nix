@@ -1,6 +1,13 @@
 let
+  # Prevent caddy-security's wildcard .digdug.dev auth cookies from leaking to
+  # Vaultwarden backends.
+  stripAuthCookies = ''
+    header_up Cookie "(^((access_token|AUTHP_[A-Z0-9_]+)=[^;]*;? ?)+|; ?(access_token|AUTHP_[A-Z0-9_]+)=[^;]*)" ""
+  '';
+
   failoverProxy = ''
     reverse_proxy home-server-1:8000 bduggan-desktop:8222 arden:8222 {
+      ${stripAuthCookies}
       lb_policy first
       fail_duration 30s
       max_fails 1
@@ -37,6 +44,7 @@ in
 
     handle {
       reverse_proxy home-server-1:8000 {
+        ${stripAuthCookies}
         fail_duration 30s
         max_fails 1
         health_uri /alive

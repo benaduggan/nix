@@ -1,8 +1,16 @@
 { lib, ... }:
 let
+  # Prevent caddy-security's wildcard .digdug.dev auth cookies from leaking to
+  # non-auth upstream backends (e.g. padre/pi-memes, n8n, books, vault).
+  stripAuthCookies = ''
+    header_up Cookie "(^((access_token|AUTHP_[A-Z0-9_]+)=[^;]*;? ?)+|; ?(access_token|AUTHP_[A-Z0-9_]+)=[^;]*)" ""
+  '';
+
   mkProxy = target: {
     extraConfig = ''
-      reverse_proxy ${target}
+      reverse_proxy ${target} {
+        ${stripAuthCookies}
+      }
     '';
   };
 
@@ -19,7 +27,9 @@ let
       }
 
       handle @public_share {
-        reverse_proxy ${upstream}
+        reverse_proxy ${upstream} {
+          ${stripAuthCookies}
+        }
       }
 
       handle {
@@ -94,13 +104,17 @@ in
     "pebble.digdug.dev".extraConfig = ''
       @transcript path /transcript
       handle @transcript {
-        reverse_proxy home-server-1:8765
+        reverse_proxy home-server-1:8765 {
+          ${stripAuthCookies}
+        }
       }
 
       # Brian's Pebble Index app, served by the pi-memes node on the tailnet.
       # handle_path strips the /padre/webhook prefix so the app can serve from its own root.
       handle_path /padre/webhook* {
-        reverse_proxy pi-memes:8091
+        reverse_proxy pi-memes:8091 {
+          ${stripAuthCookies}
+        }
       }
     '';
 
