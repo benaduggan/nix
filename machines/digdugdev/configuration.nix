@@ -38,6 +38,7 @@ in
   networking.hostName = "digdugdev";
 
   nix = {
+    settings.trusted-users = lib.mkForce [ "root" ];
     extraOptions = ''
       max-jobs = auto
       extra-experimental-features = nix-command flakes
@@ -117,8 +118,17 @@ in
 
   networking.firewall.enable = true;
   networking.firewall.allowedTCPPorts = [ 80 443 ];
-
-  security.sudo.wheelNeedsPassword = false;
+  networking.firewall.interfaces.tailscale0.allowedTCPPorts = [ 9002 ];
+  security.sudo.wheelNeedsPassword = true;
+  services.tailscale.useRoutingFeatures = "none";
+  services.tailscale.extraSetFlags = [ ];
+  services.vscode-server.enable = false;
+  programs.nix-ld.enable = false;
+  services.openssh.settings = {
+    AllowUsers = [ "bduggan" "deploy-blog" ];
+    AllowAgentForwarding = false;
+    AllowTcpForwarding = false;
+  };
   zramSwap = {
     enable = true;
     memoryPercent = 100;
