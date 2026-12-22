@@ -137,10 +137,10 @@ in
   programs.command-not-found.enable = false;
 
   # Cap local journal size as backup retention alongside Alloy -> Loki.
-  services.journald.extraConfig = ''
-    SystemMaxUse=500M
-    MaxRetentionSec=1month
-  '';
+  #services.journald.extraConfig = ''
+  # SystemMaxUse=500M
+  # MaxRetentionSec=1month
+  #'';
 
   systemd.timers.update-quotes = {
     wantedBy = [ "timers.target" ];
