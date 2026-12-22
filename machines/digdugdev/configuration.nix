@@ -124,49 +124,78 @@ in
         User = "quote-board";
         Group = "quote-board";
         Restart = "on-failure";
+        ProtectSystem = "strict";
+        ReadWritePaths = [ "/var/www/board/imgs" ];
+        PrivateTmp = true;
+        NoNewPrivileges = true;
+        ProtectHome = true;
+        CapabilityBoundingSet = "";
+        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
       };
     };
 
     update-quotes = {
-      path = [ pkgs.jq pkgs.gawk pkgs.gnused pkgs.curlMinimal ];
+      path = [ pkgs.coreutils pkgs.gawk pkgs.gnused pkgs.curlMinimal ];
       script = ''
-        set -xe
+        set -euo pipefail
+        shopt -s nullglob
+
         HTML_OUTPUT_PATH=/var/www/board/index.html
-        QOUTES_PATH=/var/lib/quote-board/quotes.txt
+        QUOTES_PATH=/var/lib/quote-board/quotes.txt
 
-        # get the google sheet url from agenix secret
-        echo "Loading secrets from ${config.age.secrets.board.path}"
-        export $(${pkgs.gnugrep}/bin/grep -v '^#' ${config.age.secrets.board.path} | xargs)
+        : "''${GOOGLE_PUBLIC_URL:?GOOGLE_PUBLIC_URL not set}"
 
-        # Fetch the latest quotes from google drive
+        TMP_QUOTES=""
+        TMP_HTML=""
+        cleanup() {
+          rm -f "''${TMP_QUOTES:-}" "''${TMP_HTML:-}"
+        }
+        trap cleanup EXIT
+
+        escape_html() {
+          # & must be escaped first to avoid double-escaping the others.
+          printf '%s' "$1" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g' -e 's/"/\&quot;/g'
+        }
+
+        # Fetch the latest quotes from Google Drive into a temp file first.
+        TMP_QUOTES=$(mktemp)
         echo "Fetching quotes from Google Drive..."
-        curl -L $GOOGLE_PUBLIC_URL -o $QOUTES_PATH
-        echo "Downloaded quotes file ($(wc -l < "$QOUTES_PATH") lines)"
+        curl -fsSL --max-time 30 "$GOOGLE_PUBLIC_URL" -o "$TMP_QUOTES"
+        cat "$TMP_QUOTES" > "$QUOTES_PATH"
+        echo "Downloaded quotes file ($(wc -l < "$QUOTES_PATH") lines)"
 
-        RANDOM_LINE=$(shuf -n 1 "$QOUTES_PATH")
-        NAME=$(echo $RANDOM_LINE | awk '{print $1}')
-        QUOTE=$(echo $RANDOM_LINE | awk '{$1=""; print $0}' | sed 's/^[ \t]*//')
-        # HTML-escape so &, <, > in the quote can't break the page.
-        # & must be escaped first, otherwise it would double-escape the others.
-        QUOTE=$(printf '%s' "$QUOTE" | sed -e 's/&/\&amp;/g' -e 's/</\&lt;/g' -e 's/>/\&gt;/g')
-        echo "Selected quote — name=$NAME quote=$QUOTE"
+        RANDOM_LINE=$(shuf -n 1 "$QUOTES_PATH")
+        NAME=$(printf '%s\n' "$RANDOM_LINE" | awk '{print $1}')
+        if [[ ! "$NAME" =~ ^[A-Za-z]+$ ]]; then
+          echo "Invalid quote author name: $NAME" >&2
+          exit 1
+        fi
 
-        PHOTOS=(/var/www/board/imgs/$NAME/$NAME*.png /var/www/board/imgs/$NAME/$NAME*.jpg /var/www/board/imgs/$NAME/$NAME*.jpeg)
-        PHOTOS=($(ls -1 "''${PHOTOS[@]}" 2>/dev/null)) || true
+        QUOTE=$(printf '%s\n' "$RANDOM_LINE" | awk '{$1=""; print $0}' | sed 's/^[ \t]*//')
+        QUOTE_HTML=$(escape_html "$QUOTE")
+        echo "Selected quote for name=$NAME"
+
+        PHOTOS=(
+          "/var/www/board/imgs/$NAME/$NAME"*.png
+          "/var/www/board/imgs/$NAME/$NAME"*.jpg
+          "/var/www/board/imgs/$NAME/$NAME"*.jpeg
+        )
         PHOTO_COUNT=''${#PHOTOS[@]}
         echo "Found $PHOTO_COUNT photo(s) for $NAME"
 
         if [ "$PHOTO_COUNT" -eq 0 ]; then
-          IMG_PATH="imgs/$NAME/$NAME1.png"
+          IMG_PATH="imgs/$NAME/''${NAME}1.png"
           echo "No photos found, using fallback: $IMG_PATH"
         else
           RANDOM_INDEX=$(( RANDOM % PHOTO_COUNT ))
           IMG_PATH="''${PHOTOS[$RANDOM_INDEX]#/var/www/board/}"
           echo "Selected photo: $IMG_PATH"
         fi
+        IMG_PATH_HTML=$(escape_html "$IMG_PATH")
 
+        TMP_HTML=$(mktemp)
         echo "Writing HTML to $HTML_OUTPUT_PATH"
-        cat > $HTML_OUTPUT_PATH << EOF
+        cat > "$TMP_HTML" << EOF
         <!DOCTYPE html>
         <html lang="en">
           <head>
@@ -220,19 +249,28 @@ in
           </head>
           <body>
             <div class="photo-box">
-              <img class="profile" src="$IMG_PATH" alt="" />
+              <img class="profile" src="$IMG_PATH_HTML" alt="" />
             </div>
             <div class="quote-box">
-              <p class="quote-text">$QUOTE</p>
+              <p class="quote-text">$QUOTE_HTML</p>
             </div>
           </body>
         </html>
         EOF
+        cat "$TMP_HTML" > "$HTML_OUTPUT_PATH"
       '';
       serviceConfig = {
         User = "quote-board";
         Group = "quote-board";
         Type = "oneshot";
+        EnvironmentFile = config.age.secrets.board.path;
+        ProtectSystem = "strict";
+        ReadWritePaths = [ "/var/www/board" "/var/lib/quote-board" ];
+        PrivateTmp = true;
+        NoNewPrivileges = true;
+        ProtectHome = true;
+        CapabilityBoundingSet = "";
+        RestrictAddressFamilies = [ "AF_INET" "AF_INET6" ];
       };
     };
   };

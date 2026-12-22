@@ -9,7 +9,7 @@ import html
 import os
 import re
 import glob
-from http.server import HTTPServer, BaseHTTPRequestHandler
+from http.server import ThreadingHTTPServer, BaseHTTPRequestHandler
 from email.parser import BytesParser
 
 IMGS_DIR = "/var/www/board/imgs"
@@ -107,7 +107,13 @@ def error_page(message):
 
 def parse_multipart(handler):
     content_type = handler.headers.get("Content-Type", "")
-    content_length = int(handler.headers.get("Content-Length", 0))
+    try:
+        content_length = int(handler.headers.get("Content-Length", "0"))
+    except ValueError:
+        return None, None, "Invalid Content-Length."
+
+    if content_length <= 0:
+        return None, None, "Empty request body."
 
     if content_length > MAX_FILE_SIZE:
         return None, None, "File too large (max 10MB)."
@@ -136,6 +142,10 @@ def parse_multipart(handler):
 
 
 class UploadHandler(BaseHTTPRequestHandler):
+    def setup(self):
+        super().setup()
+        self.request.settimeout(30)
+
     def do_GET(self):
         if self.path == "/upload":
             body = upload_form()
@@ -204,6 +214,6 @@ class UploadHandler(BaseHTTPRequestHandler):
 
 
 if __name__ == "__main__":
-    server = HTTPServer(("127.0.0.1", 8787), UploadHandler)
+    server = ThreadingHTTPServer(("127.0.0.1", 8787), UploadHandler)
     print("Upload server listening on 127.0.0.1:8787")
     server.serve_forever()
