@@ -46,6 +46,7 @@ in
       grafana = 2342;
       prometheus = 2343;
       loki = 3100;
+      loki_ingest = 3101;
       harmonia = 5000;
       ncro = 9180;
       home-assistant = 8123;

@@ -126,11 +126,11 @@ in
 
   programs.command-not-found.enable = false;
 
-  # set this up after we get loki going.
-  # services.journald.extraConfig = ''
-  #   SystemMaxUse=500M
-  #   MaxRetentionSec=1month
-  # '';
+  # Cap local journal size as backup retention alongside Alloy -> Loki.
+  services.journald.extraConfig = ''
+    SystemMaxUse=500M
+    MaxRetentionSec=1month
+  '';
 
   systemd.timers.update-quotes = {
     wantedBy = [ "timers.target" ];
@@ -288,5 +288,10 @@ in
     };
   };
 
-  services.alloy.hostLabel = "digdugdev";
+  # Push logs through home-server's write-only Caddy ingest proxy (:3101)
+  # instead of unauthenticated Loki (:3100), which also exposes fleet queries.
+  services.alloy = {
+    hostLabel = "digdugdev";
+    lokiUrl = "http://${common.tailscaleIp.homeServer}:${toString common.ports.loki_ingest}/loki/api/v1/push";
+  };
 }

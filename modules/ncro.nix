@@ -3,7 +3,7 @@ let
   inherit (common) isLinux machineName ports;
   ncroUrl = "http://localhost:${toString ports.ncro}";
   upstreams =
-    lib.optionals (machineName != "homeServer") common.harmoniaUpstreams
+    lib.optionals (machineName != "homeServer" && machineName != "digdugdev") common.harmoniaUpstreams
     ++ common.cacheUpstreams
     ++ lib.optionals (machineName == "homeServer") common.communityUpstreams;
 in

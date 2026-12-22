@@ -47,18 +47,43 @@ in
       vendorHash = "sha256-PGLZlIoa3oThwdHf515BahfKsIAccfbnZyB0Nce3rPM=";
     };
 
-    # Tailnet-only wildcard (*.ts.digdug.dev -> 100.89.0.69 via DO DNS-01)
-    virtualHosts."*.ts.digdug.dev".extraConfig = ''
-      bind ${common.tailnetIp}
-      tls {
-        dns digitalocean {env.DO_AUTH_TOKEN}
-      }
+    virtualHosts = {
+      # Tailnet-only wildcard (*.ts.digdug.dev -> 100.89.0.69 via DO DNS-01)
+      "*.ts.digdug.dev".extraConfig = ''
+        bind ${common.tailnetIp}
+        tls {
+          dns digitalocean {env.DO_AUTH_TOKEN}
+        }
 
-      ${routeHandlers}
+        ${routeHandlers}
 
-      handle {
-        abort
-      }
-    '';
+        handle {
+          abort
+        }
+      '';
+
+      # Write-only Loki push proxy on a dedicated port so untrusted/edge hosts
+      # (e.g. digdugdev) can ship logs without reaching port 443 (*.ts.digdug.dev)
+      # or unauthenticated Loki query/admin APIs on :3100.
+      "http://:${toString common.ports.loki_ingest}".extraConfig = ''
+        bind ${common.tailnetIp}
+
+        @loki_push {
+          method POST
+          path /loki/api/v1/push
+        }
+
+        handle @loki_push {
+          request_body {
+            max_size 4MB
+          }
+          reverse_proxy 127.0.0.1:${toString common.ports.loki}
+        }
+
+        handle {
+          respond 403
+        }
+      '';
+    };
   };
 }
