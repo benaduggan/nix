@@ -11,6 +11,7 @@ in
   # home server
   "grafana.age".publicKeys = homeServer;
   "harmonia.age".publicKeys = homeServer;
+  "home-caddy.age".publicKeys = homeServer;
   "home-self-runner.age".publicKeys = homeServer;
 
   # vaultwarden (master + standbys)

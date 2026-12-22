@@ -41,6 +41,7 @@ in
       # Include the results of the hardware scan.
       ./hardware-configuration.nix
       ../../modules/vaultwarden-replication.nix
+      ./caddy.nix
       ./hermes
       ./pebble-shim.nix
       ./terminus.nix
