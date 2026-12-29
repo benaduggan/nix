@@ -11,6 +11,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
       - run: nix flake update $(nix flake metadata --json 2>/dev/null | nix run nixpkgs#jq -- -r '.locks.nodes.root.inputs | keys[] | select(. != "nixpkgs-beast" and . != "nixpkgs-pascal-cuda")')
+      - name: Refresh Caddy plugin vendor hashes
+        run: |
+          nix run .#nix-update -- --flake --version skip --no-src \
+            --override-filename machines/home-server/caddy.nix \
+            nixosConfigurations.home-server.config.services.caddy.package
+          nix run .#nix-update -- --flake --version skip --no-src \
+            --override-filename machines/digdugdev/caddy/default.nix \
+            nixosConfigurations.digdugdev.config.services.caddy.package
       - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
         id: cpr
         with:
