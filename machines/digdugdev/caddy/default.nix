@@ -39,7 +39,7 @@
       plugins = p: [
         p.caddy-security
       ];
-      vendorHash = "sha256-d9S5/yn/6cYWLKMNUwhXnNlZwl5OeeLTGYx0j7ACqCk=";
+      vendorHash = "sha256-EGqgen+cV1Awpfqpu80uzjQRsAf+D96//UVSPD0xV4w=";
     };
   };
 }

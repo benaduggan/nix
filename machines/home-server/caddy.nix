@@ -64,7 +64,7 @@ in
           version = "04bde2867106aa1b44c2f9da41a285fa02e629c5";
         }
       ];
-      vendorHash = "sha256-PGLZlIoa3oThwdHf515BahfKsIAccfbnZyB0Nce3rPM=";
+      vendorHash = "sha256-VoT8+B5jySRYyRV0SWjtkLUl7cF6x4mxsGLdFc9Zsr8=";
     };
 
     virtualHosts = {
