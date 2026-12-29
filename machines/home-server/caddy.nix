@@ -31,6 +31,26 @@ in
   systemd.services.caddy = {
     after = [ "tailscaled.service" ];
     requires = [ "tailscaled.service" ];
+    serviceConfig = {
+      ProtectSystem = "strict";
+      PrivateTmp = true;
+      ProtectClock = true;
+      ProtectControlGroups = true;
+      ProtectHostname = true;
+      ProtectKernelLogs = true;
+      ProtectKernelModules = true;
+      ProtectKernelTunables = true;
+      ProtectProc = "invisible";
+      ProcSubset = "pid";
+      LockPersonality = true;
+      MemoryDenyWriteExecute = true;
+      RestrictNamespaces = true;
+      RestrictRealtime = true;
+      RestrictSUIDSGID = true;
+      RestrictAddressFamilies = [ "AF_INET" "AF_INET6" "AF_UNIX" ];
+      SystemCallArchitectures = "native";
+      SystemCallFilter = [ "@system-service" "~@privileged" "~@resources" ];
+    };
   };
 
   services.caddy = {
@@ -44,7 +64,7 @@ in
           version = "04bde2867106aa1b44c2f9da41a285fa02e629c5";
         }
       ];
-      vendorHash = "sha256-PGLZlIoa3oThwdHf515BahfKsIAccfbnZyB0Nce3rPM=";
+      vendorHash = "sha256-VoT8+B5jySRYyRV0SWjtkLUl7cF6x4mxsGLdFc9Zsr8=";
     };
 
     virtualHosts = {

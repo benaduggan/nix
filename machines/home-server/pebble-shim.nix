@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ common, config, pkgs, ... }:
 
 let
   pebbleShim = pkgs.buildGoModule {
@@ -17,18 +17,19 @@ in
   };
   age.secrets.hermesWebhookSecret = {
     file = ../../secrets/hermes-webhook-secret.age;
-    mode = "0440";
+    mode = "0400";
     owner = "hermes-pooka";
-    group = "users";
+    group = "hermes-pooka";
   };
 
   systemd.services.pebble-hermes-shim = {
     description = "Pebble Index webhook adapter for Hermes Gateway";
     wantedBy = [ "multi-user.target" ];
-    after = [ "network-online.target" ];
+    after = [ "network-online.target" "tailscaled.service" ];
     wants = [ "network-online.target" ];
+    requires = [ "tailscaled.service" ];
     environment = {
-      LISTEN_ADDR = "0.0.0.0:8765";
+      LISTEN_ADDR = "${common.tailnetIp}:8765";
       HERMES_WEBHOOK_URL = "http://127.0.0.1:8644/webhooks";
     };
     serviceConfig = {

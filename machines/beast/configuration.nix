@@ -215,6 +215,14 @@ in
   };
   systemd.services.nix-daemon.serviceConfig.MemoryHigh = "24G";
 
+  systemd.tmpfiles.rules = [
+    "d /mnt/massive/nix-cache-bduggan 0700 bduggan users -"
+    "L /home/bduggan/.cache/nix - - - - /mnt/massive/nix-cache-bduggan"
+    "d /mnt/massive/models/huggingface-hub 0700 bduggan users -"
+    "d /home/bduggan/.cache/huggingface 0700 bduggan users -"
+    "L /home/bduggan/.cache/huggingface/hub - - - - /mnt/massive/models/huggingface-hub"
+  ];
+
   services.github-runners.nix-repo-beast = {
     enable = true;
     nodeRuntimes = [ "node24" ];

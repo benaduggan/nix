@@ -87,7 +87,7 @@ in
       repository = "sftp:${desktopUser}@${desktopHost}:/F:/restic-backups/immich";
       extraOptions = desktopSshOptions;
       timerConfig = {
-        OnCalendar = "00/4:00";
+        OnCalendar = "12,17:00";
         Persistent = false;
       };
     };
@@ -97,7 +97,7 @@ in
       paths = [ "/mnt/massive/books" ];
       extraOptions = desktopSshOptions;
       timerConfig = {
-        OnCalendar = "00/4:30";
+        OnCalendar = "12,17:30";
         Persistent = false;
       };
     };
@@ -110,7 +110,7 @@ in
       ];
       extraOptions = desktopSshOptions;
       timerConfig = {
-        OnCalendar = "00/4:45";
+        OnCalendar = "12,17:45";
         Persistent = false;
       };
     });
