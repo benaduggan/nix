@@ -60,11 +60,15 @@ in
 
     n8n = {
       file = ../../secrets/n8n.age;
-      mode = "644";
+      mode = "0400";
+      owner = "root";
+      group = "root";
     };
     executor = {
       file = ../../secrets/executor.age;
-      mode = "644";
+      mode = "0400";
+      owner = "root";
+      group = "root";
     };
     obsidianMcp = {
       file = ../../secrets/obsidian-mcp.age;
@@ -74,7 +78,9 @@ in
     };
     homeRunnerToken = {
       file = ../../secrets/home-self-runner.age;
-      mode = "644";
+      mode = "0400";
+      owner = "root";
+      group = "root";
     };
     harmonia = {
       file = ../../secrets/harmonia.age;

@@ -22,7 +22,9 @@ in
 {
   age.secrets.terminus = {
     file = ../../secrets/terminus.age;
-    mode = "644";
+    mode = "0400";
+    owner = "root";
+    group = "root";
   };
 
   virtualisation.oci-containers.containers = {
