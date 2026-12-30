@@ -19,7 +19,7 @@ jobs:
           nix run .#nix-update -- --flake --version skip --no-src \
             --override-filename machines/digdugdev/caddy/default.nix \
             nixosConfigurations.digdugdev.config.services.caddy.package
-      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+      - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         id: cpr
         with:
           author: Ben Duggan <benaduggan@gmail.com>
@@ -40,7 +40,7 @@ jobs:
       - uses: cachix/install-nix-action@f0447bf06aa65bf41cbcb8dc59be1676534b620c # v32
       - run: nix flake update nixpkgs-beast
       - run: nix eval --raw .#nixosConfigurations.beast.config.systemd.services.llama-cpp.serviceConfig.ExecStart > /dev/null
-      - uses: peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03 # v8.1.4
+      - uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         id: cpr
         with:
           author: Ben Duggan <benaduggan@gmail.com>
