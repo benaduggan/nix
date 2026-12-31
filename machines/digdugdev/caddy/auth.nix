@@ -24,7 +24,8 @@ let
     "abijoy00@gmail.com" = [ "williamson_recipes" ];
     "abbi.seifer@gmail.com" = [ "williamson_recipes" ];
     "becca.d.williamson@gmail.com" = [ "williamson_recipes" ];
-    # I don't have alex's email yet
+    "rebeccahunt2026@gmail.com" = [ "williamson_recipes" ];
+    "alexanderhunt1993@gmail.com" = [ "williamson_recipes" ];
   };
 
   userTransforms = lib.concatStringsSep "\n" (lib.mapAttrsToList
