@@ -341,7 +341,7 @@ in
     };
     containers.executor = {
       # https://github.com/UsefulSoftwareCo/executor
-      image = "ghcr.io/rhyssullivan/executor-selfhost:v1.6.10";
+      image = "ghcr.io/rhyssullivan/executor-selfhost:1.6.14";
       volumes = [
         "executor-data:/data"
         "${pkgs.tzdata}/share/zoneinfo:/usr/share/zoneinfo:ro"
