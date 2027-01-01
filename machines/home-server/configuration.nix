@@ -14,7 +14,7 @@ let
 
   mkRecipesContainer = { mountName, port, publicBaseUrl, defaultAltitudeFt ? "5300" }: {
     # https://github.com/benaduggan/recipes
-    image = "ghcr.io/benaduggan/recipes:2026-12-31.2";
+    image = "ghcr.io/benaduggan/recipes:2026-12-31.3";
     user = vaultUidGid;
     volumes = [
       "/home/${common.username}/containers/mounts/${mountName}:/data"
